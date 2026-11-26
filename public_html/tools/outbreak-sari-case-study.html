@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARI Cluster Case Study | Rivu Basu</title>
+<meta name="description" content="Interactive outbreak investigation case study: follow a cluster of severe acute respiratory infection from first alert to situation report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, clinical and calm, a field exercise for health officers
+   IDEA an IDSP field investigation case file that fills in as the team works
+   PICTURE the route of investigation steps across the alert band, then the live epi curve and sketch map
+   COLOUR white ground, deep alert red band, ink slate, warning-tape yellow for findings
+   TYPE Public Sans 800 titles + Public Sans text
+   LAYOUT red band with title and step route; below, step content left and a sticky case-file panel right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16191d,#eceff2);--mute:light-dark(#5b636c,#a3abb4);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f5f6f7,#1b1e21);--red:light-dark(#9e1b1f,#7d1519);--redi:#fff;--tape:#ffd84a;--ok:light-dark(#1d6b3a,#6fd49a);--bad:light-dark(#a3261c,#ff8a7a);--c1:light-dark(#9e1b1f,#ff6b63);--c2:light-dark(#d9822b,#f0a850);--c3:light-dark(#5b636c,#9aa3ad);--c4:light-dark(#1f5f8b,#6fb3e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.top{background:var(--red);color:var(--redi);padding-bottom:18px}
+.top .in{max-width:1240px;margin:auto}
+.back{display:inline-block;color:#fff;font-size:15px;font-weight:600;margin:0 0 14px;text-decoration:underline;text-underline-offset:3px}
+.back:focus-visible{outline:3px solid var(--tape);outline-offset:3px}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;font-weight:800}
+.lede{max-width:62ch;margin:0 0 20px;font-size:17px;opacity:.95}
+.route{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 10px}
+.route button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 10px 0 0;min-height:44px;text-align:left;width:112px;position:relative}
+.route button::after{content:"";position:absolute;left:30px;right:0;top:15px;height:2px;background:rgba(255,255,255,.35)}
+.route button:last-child::after{display:none}
+.route .dot{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--red);position:relative;z-index:1}
+.route .lab{font-size:13px;line-height:1.25;opacity:.85}
+.route button.done .dot{background:#fff;color:var(--red);border-color:#fff}
+.route button.cur .dot{background:var(--tape);color:#16191d;border-color:var(--tape)}
+.route button.cur .lab{opacity:1;font-weight:700}
+.route button:focus-visible{outline:3px solid var(--tape);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,3vw,44px);padding-top:28px}
+main section{display:none}main section.on{display:block}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sess{color:var(--mute);font-size:14px;margin:0 0 16px}
+h3{font-size:18px;margin:26px 0 8px}
+p{max-width:70ch}
+.memo{border-left:4px solid var(--red);background:var(--panel);padding:14px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.memo>b:first-child{display:block;margin-bottom:4px}
+.find{background:var(--tape);color:#16191d;padding:1px 6px;border-radius:3px;font-weight:600}
+.q{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0;background:var(--bg)}
+.q .qt{font-weight:700;margin:0 0 10px}
+.q .tag{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover{background:var(--panel)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--red)}
+.opt.r{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opt.w{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb[hidden],.why[hidden]{display:none}
+.fb{display:block;font-size:14px;margin-top:3px;color:var(--mute)}
+.opt.r .fb{color:var(--ok)}.opt.w .fb{color:var(--bad)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--c4);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sec[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tt td{font-size:20px;font-weight:700;min-width:64px;background:var(--panel);border-radius:6px;font-variant-numeric:tabular-nums}
+.tt td small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.verdict{font-weight:700;margin-top:10px}
+.verdict.r{color:var(--ok)}.verdict.w{color:var(--bad)}
+.why{margin-top:8px;font-size:15px;border-top:1px dashed var(--line);padding-top:8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:34px 0 10px;border-top:1px solid var(--line);padding-top:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--panel)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.p-s{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.p-c{background:var(--c1);color:#fff}.p-p{background:var(--c2);color:#16191d}
+.fig{position:relative;min-height:300px;margin:10px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Public Sans",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tt{border-collapse:separate;border-spacing:4px;width:auto}
+.tt td,.tt th{border:0;text-align:center;padding:4px}
+.tt input{width:70px}
+input[type=number],select{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.big{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.res{background:var(--panel);border-radius:10px;padding:16px}
+aside{position:sticky;top:16px;align-self:start}
+.file{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.file h4{margin:0;background:var(--ink);color:var(--bg);padding:10px 14px;font-size:15px}
+.file .b{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stats div{background:var(--panel);border-radius:8px;padding:8px 10px}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.kv{font-size:14px;margin:6px 0}.kv span{color:var(--mute);display:block;font-size:13px}
+.agent{font-weight:700}
+.reveal{background:var(--red);color:#fff;border-radius:12px;padding:20px 22px;margin:18px 0}
+.reveal .big{color:var(--tape)}
+details{margin:22px 0;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+pre{white-space:pre-wrap;background:var(--panel);padding:14px;border-radius:8px;font-size:14px;overflow-x:auto}
+.small{font-size:13px;color:var(--mute)}
+ul.k{padding-left:20px}ul.k li{margin:4px 0}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.calc{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stats b{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){main section.on{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="in">
+<a class="back" href="https://rivubasu.com/games-2/">&larr; All learning games</a>
+<h1>A cluster of severe respiratory illness in Kanaipur</h1>
+<p class="lede">Interactive case study for the workshop on outbreak investigation. You are the District Surveillance Officer. Work through each step, answer the questions, and watch the case file fill in.</p>
+<nav class="route" id="route" aria-label="Investigation steps"></nav>
+</div>
+</header>
+
+<div class="band wrap" style="padding-top:28px">
+<main id="main">
+
+<section id="s0">
+<h2>Briefing</h2>
+<p class="sess">Day 1, Session 1 · read before you start</p>
+<p>Kanaipur is a gram panchayat of four hamlets (Dakshinpara, Majhipara, Uttarpara and Purbapara), about 1,400 people, 18 km from the district hospital. Most households keep backyard poultry; a weekly live bird market runs at the edge of Uttarpara.</p>
+<p>It is the morning of <b class="nw">13 January</b>. The cause of the illness is not known. Do not assume a diagnosis: let the evidence lead you, as you would in the field.</p>
+<div class="memo"><b>How the exercise works</b>Each step matches a workshop session. Every answer is a click: nothing to type. Questions are scored on your first answer; you can retry to see all the feedback. The case file on the right updates as information arrives. Facilitator notes sit at the end of each step.</div>
+<p class="small">Kanaipur, its people and all data are fictional, written for training.</p>
+<div class="nav"><span></span><button class="btn" data-go="1">Start the investigation</button></div>
+</section>
+
+<section id="s1">
+<h2>Detect and verify the signal</h2>
+<p class="sess">Session 1 · Introduction, detection and verification</p>
+<div class="memo"><b>IHIP alert, 08:40, 13 January</b>District Hospital reports 4 admissions with severe acute respiratory infection (SARI) from Kanaipur since 10 January. One patient, a previously healthy 34-year-old man, died at 06:15 today after 2 days on a ventilator. The Block Medical Officer forwards a WhatsApp message from the panchayat: <i>"many chickens dying in Dakshinpara since last week."</i></div>
+<p>Baseline from IHIP for the last three years: Kanaipur sends <b>0 to 1 SARI admission a month</b> in January.</p>
+<div data-q="q1a"></div><div data-q="q1b"></div><div data-q="q1c"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Verification means confirming the diagnosis (talk to the treating physician, check records, X-rays) and confirming the cases are real and linked (residence, dates). It is not lab confirmation.</li><li>An outbreak is declared on epidemiological grounds: more cases than expected in a given place and time.</li><li>SARI clusters, deaths in healthy adults and animal die-offs are each "unusual events" that need escalation within 24 hours.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="0">Back</button><button class="btn" data-go="2">Next step</button></div>
+</section>
+
+<section id="s2">
+<h2>Prepare for field work</h2>
+<p class="sess">Session 5 · Planning and conducting a field investigation</p>
+<p>The District Collector has asked the Rapid Response Team (RRT) to be in Kanaipur by 14:00. You have two hours.</p>
+<div data-q="q2a"></div><div data-q="q2b"></div><div data-q="q2c"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>A respiratory cluster with animal deaths is a One Health event: the veterinary officer from Animal Husbandry belongs in the RRT from day one.</li><li>Until the agent is known, the team protects itself as for an airborne pathogen: fit-tested N95, eye protection, gown, gloves.</li><li>Carrying oseltamivir lets you treat suspected severe influenza at once; waiting for lab results costs lives.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="1">Back</button><button class="btn" data-go="3">Next step</button></div>
+</section>
+
+<section id="s3">
+<h2>Write a working case definition</h2>
+<p class="sess">Session 2 · Case definition, case finding and line listing</p>
+<p>A case definition is a standard set of criteria for deciding who counts as a case. It combines <b>clinical criteria</b> with limits of <b>time, place and person</b>. Early on it is broad and sensitive; it is refined as lab results arrive.</p>
+<div data-q="q3a"></div><div data-q="q3b"></div>
+<div class="memo" id="cdbox"><b>Adopted case definitions</b>
+<b style="display:inline">Suspected:</b> any person living in or visiting Kanaipur GP since 1 January with fever (38 °C or more) and cough or breathing difficulty, onset on or after 1 January.<br>
+<b style="display:inline">Probable:</b> a suspected case with an epidemiological link (contact with sick or dead poultry, or with a confirmed case) whose lab result is inconclusive or unavailable.<br>
+<b style="display:inline">Confirmed:</b> a suspected case with laboratory confirmation of the agent (to be specified once identified).</div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Never put the suspected exposure (poultry contact) in the case definition you will use for the analytical study: every case would then be "exposed", and the association is built in.</li><li>Epidemiological link may be used for the probable tier, once the hypothesis-testing study is designed around the suspected tier.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="2">Back</button><button class="btn" data-go="4">Next step</button></div>
+</section>
+
+<section id="s4">
+<h2>Find cases and build the line list</h2>
+<p class="sess">Session 2 · Case finding and line listing</p>
+<div data-q="q4a"></div>
+<h3>Apply the case definition</h3>
+<p>The house-to-house search on 14–15 January turns up these three people. Classify each against the <b>suspected</b> case definition.</p>
+<div id="classify"></div>
+<h3>Line list, 16 January</h3>
+<p>After the search, 10 people meet the suspected case definition. All are suspected cases until lab results arrive.</p>
+<div class="scroll"><table id="ll"></table></div>
+<p class="small">Initials only; full identifiers stay in the confidential register.</p>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Search actively: registers of PHC, private practitioners and the district hospital, ASHAs and anganwadi workers, house-to-house in all hamlets, not only the one under suspicion.</li><li>Each row is a case, each column a variable: identifiers, person, place, time, clinical, exposures, outcome, lab.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="3">Back</button><button class="btn" data-go="5">Next step</button></div>
+</section>
+
+<section id="s5">
+<h2>Describe by time, place and person</h2>
+<p class="sess">Session 3 · Descriptive epidemiology · Session 4 · Case Study I</p>
+<h3>Time: epidemic curve</h3>
+<div class="legend"><span><i style="background:var(--tape)"></i>Backyard poultry die-off, Dakshinpara (3–7 Jan)</span><span><i style="background:var(--c3)"></i>Suspected case</span><span><i style="background:var(--c1)"></i>Confirmed</span><span><i style="background:var(--c2)"></i>Probable</span></div>
+<div class="fig" id="curve" style="min-height:200px"><svg id="curveSvg" role="img" aria-label="Epidemic curve of cases by date of onset"></svg></div>
+<div data-q="q5a"></div>
+<h3>Place: sketch map and attack rates</h3>
+<div class="fig" id="map" style="min-height:320px"><svg id="mapSvg" role="img" aria-label="Sketch map of Kanaipur hamlets with cases"></svg></div>
+<p class="small">Schematic, not to scale. Red dots are cases; yellow triangles mark flocks with deaths; the blue oval is the pond and the blue square the bird market.</p>
+<p>Attack rate = cases ÷ population × 100. Work out the two missing rates from the table, then pick your answer.</p>
+<div class="scroll"><table id="ar"></table></div>
+<div data-q="q5c"></div>
+<h3>Person</h3>
+<div class="scroll"><table id="pers"></table></div>
+<div data-q="q5b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Onsets cluster 8–13 January, 1 to 7 days after the die-off began. A continuous common-source pattern, not the stepwise generations of person-to-person spread.</li><li>Typical incubation of avian influenza in humans is 2 to 5 days, occasionally longer; the gap fits.</li><li>Attack rate is highest where the flocks died, and cases span all ages and both sexes: exposure, not age or sex, drives risk.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="4">Back</button><button class="btn" data-go="6">Next step</button></div>
+</section>
+
+<section id="s6">
+<h2>Generate hypotheses</h2>
+<p class="sess">Session 6 · Hypothesis generation</p>
+<p>Interviews with cases (or their families) give these leads: 9 of 10 cases handled sick or dead backyard birds; one case is a poultry trader who collected birds from Dakshinpara on 6 January; several families bought birds at the weekly market; villagers blame the pond in Dakshinpara.</p>
+<div data-q="q6a"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Hypotheses should explain the time, place and person pattern and be testable.</li><li>Keep person-to-person spread as a hypothesis to monitor: it changes control measures entirely.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="5">Back</button><button class="btn" data-go="7">Next step</button></div>
+</section>
+
+<section id="s7">
+<h2>Test hypotheses: case-control study</h2>
+<p class="sess">Session 6 · Analytical epidemiology · Session 8 · Case Study II</p>
+<div data-q="q7a"></div>
+<p>The team enrols the 10 cases and 30 controls (3 per case, neighbours of the same hamlet and age group, no respiratory illness since 1 January). Exposures are asked for the 7 days before onset (or the matching date for controls).</p>
+<div class="scroll"><table id="cc"></table></div>
+<h3>Build the 2 × 2 table</h3>
+<div data-q="q7c"></div><div data-q="q7d"></div>
+<h3>Compare all four exposures</h3>
+<p>Click an exposure to see its 2 × 2 table, odds ratio and confidence interval.</p>
+<div class="row" id="expBtns" role="group" aria-label="Exposure"></div>
+<div class="calc" style="margin-top:14px">
+<table class="tt" id="ttab"></table>
+<div class="res" aria-live="polite"><div class="small">Odds ratio (a × d) ÷ (b × c)</div><div class="big" id="orOut">–</div><div id="ciOut" class="small" style="margin-top:6px">95% CI (Woolf)</div><div id="orMsg" class="verdict"></div></div>
+</div>
+<div data-q="q7b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>OR = ad/bc. Woolf's 95% CI = exp(ln OR ± 1.96 × √(1/a + 1/b + 1/c + 1/d)).</li><li>The very wide interval reflects only 10 cases; the lower limit, still far above 1, is what makes the finding convincing.</li><li>The one unexposed case (K09) lived beside the trader's courtyard where sick birds were kept: environmental exposure without handling.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="6">Back</button><button class="btn" data-go="8">Next step</button></div>
+</section>
+
+<section id="s8">
+<h2>Laboratory and environmental investigation</h2>
+<p class="sess">Session 7 · Epidemiological measures, laboratory and environmental investigation</p>
+<div data-q="q8a"></div>
+<div class="memo"><b>Result from the Medical College VRDL, 17 January</b>Real-time RT-PCR on nasopharyngeal and throat swabs from 9 cases: <b>Influenza A positive</b> in 9. A(H1N1)pdm09: negative. A(H3): negative. Case K08 (swab taken on day 9 of illness): inconclusive.</div>
+<div data-q="q8b"></div>
+<div id="revealBox" hidden>
+<div class="reveal"><div class="small" style="color:#fff;opacity:.85">ICMR-National Institute of Virology, Pune, 19 January</div><div class="big">Influenza A(H5N1)</div><p style="margin:8px 0 0">Confirmed in all 9 referred samples. ICAR-NIHSAD Bhopal reports highly pathogenic avian influenza H5N1 in carcasses from Dakshinpara flocks (18 January). About 220 of 600 backyard birds in Dakshinpara died between 3 and 9 January.</p></div>
+<div class="memo"><b>New case, 18 January</b>K11, a 30-year-old woman from Uttarpara, onset 17 January. She is the sister of K01 and nursed him in hospital from 10 to 13 January without a mask. She had no contact with poultry. Her swab is positive for A(H5N1).</div>
+<div data-q="q8c"></div>
+</div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>"Influenza A, unsubtypable" by the seasonal panel is a red flag for a novel subtype: refer immediately to NIV and notify the State and NCDC.</li><li>Collect specimens before starting oseltamivir if it causes no delay, but never hold treatment for a swab.</li><li>K11 is a probable instance of limited human-to-human transmission through close unprotected care. It does not show sustained community spread, but it raises the stakes for hospital infection control.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="7">Back</button><button class="btn" data-go="9">Next step</button></div>
+</section>
+
+<section id="s9">
+<h2>Control the outbreak</h2>
+<p class="sess">Session 9 · Outbreak control and response measures</p>
+<p>The agent is avian influenza A(H5N1). Control must act on the animal source, the human cases and their contacts at the same time.</p>
+<div data-q="q9a"></div><div data-q="q9b"></div>
+<div class="memo"><b>Response status, 26 January</b>Culling completed in the 1 km zone by Animal Husbandry teams. 86 human contacts listed and followed for 10 days after last exposure; 4 developed fever and tested negative for H5N1. No new cases since K11.</div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Under India's avian influenza action plan, poultry within 1 km of an infected focus are culled and a 10 km zone is placed under surveillance and movement restriction.</li><li>Human infection with a new influenza subtype is always notifiable to WHO under the International Health Regulations, through the National IHR Focal Point at NCDC.</li><li>Fair, prompt compensation to poultry owners keeps reporting of bird deaths honest.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="8">Back</button><button class="btn" data-go="10">Next step</button></div>
+</section>
+
+<section id="s10">
+<h2>Field safety, risk communication and community</h2>
+<p class="sess">Session 10 · Field safety, risk communication and community engagement</p>
+<div data-q="q10a"></div><div data-q="q10b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Good risk messages are early, honest about uncertainty, specific about what to do, and repeated through trusted local voices (ASHAs, panchayat members).</li><li>Fear of losing birds without payment drives hidden deaths and unsafe disposal.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="9">Back</button><button class="btn" data-go="11">Next step</button></div>
+</section>
+
+<section id="s11">
+<h2>Report and recommend</h2>
+<p class="sess">Session 11 · Reporting · Session 12 · Integrated simulation</p>
+<p>Your situation report is drafted from the investigation. Edit it as you would for the State Surveillance Unit, then copy it.</p>
+<pre id="sitrep" contenteditable="true" aria-label="Situation report draft"></pre>
+<div class="row"><button class="btn" id="copyBtn">Copy report</button><span id="copyMsg" class="small"></span></div>
+<h3>Your score</h3>
+<div class="res"><div class="big" id="finalScore">–</div><div class="small" id="finalNote"></div></div>
+<h3>Key lessons</h3>
+<ul class="k">
+<li>Verify first; declare an outbreak on epidemiological grounds, not after lab confirmation.</li>
+<li>Keep the case definition free of the exposure you want to test.</li>
+<li>The epidemic curve, attack rates by hamlet and the timing of the die-off pointed to poultry before any lab result.</li>
+<li>Treat suspected severe influenza with oseltamivir at once; "influenza A, unsubtypable" means refer and notify now.</li>
+<li>Avian influenza is a One Health event: human and animal health teams investigate, control and communicate together.</li>
+</ul>
+<div class="nav"><button class="btn sec" data-go="10">Back</button><button class="btn sec" id="resetBtn">Start again</button></div>
+</section>
+
+</main>
+
+<aside>
+<div class="file">
+<h4>Case file · Kanaipur SARI</h4>
+<div class="b">
+<div class="stats"><div><b id="fCases">4</b><span>cases</span></div><div><b id="fDeaths">1</b><span>deaths</span></div><div><b id="fScore">0</b><span>score</span></div></div>
+<div class="kv"><span>Agent</span><span class="agent" id="fAgent" style="color:inherit;font-size:15px">Unknown</span></div>
+<div class="kv"><span>Leading hypothesis</span><span id="fHyp" style="color:inherit;font-size:14px">Not yet formed</span></div>
+<div class="kv"><span>Latest update</span><span id="fNote" style="color:inherit;font-size:14px">4 SARI admissions from Kanaipur; 1 death.</span></div>
+</div>
+</div>
+</aside>
+</div>
+
+<script>
+{
+const N=12;
+const steps=['Briefing','Detect and verify','Prepare','Case definition','Line list','Time, place, person','Hypotheses','Case-control','Laboratory','Control','Communicate','Report'];
+
+const cases=[
+{id:'K01',ini:'RM',age:34,sex:'M',h:'Dakshinpara',on:8,exp:'Slaughtered sick hens, 5 Jan',hand:1,out:'Died 13 Jan',lab:'c'},
+{id:'K02',ini:'SM',age:9,sex:'M',h:'Dakshinpara',on:9,exp:'Played with dead chickens, 6 Jan',hand:1,out:'Recovered',lab:'c'},
+{id:'K03',ini:'AB',age:41,sex:'F',h:'Dakshinpara',on:9,exp:'Defeathered dying hens',hand:1,out:'Recovered',lab:'c'},
+{id:'K04',ini:'GD',age:62,sex:'M',h:'Dakshinpara',on:10,exp:'Buried dead flock',hand:1,out:'Died 15 Jan',lab:'c'},
+{id:'K05',ini:'PK',age:27,sex:'F',h:'Majhipara',on:10,exp:'Cleaned bird bought from Dakshinpara, 7 Jan',hand:1,out:'Recovered',lab:'c'},
+{id:'K06',ini:'TB',age:15,sex:'F',h:'Dakshinpara',on:11,exp:'Fed household flock with deaths',hand:1,out:'Recovered',lab:'c'},
+{id:'K07',ini:'HS',age:52,sex:'M',h:'Majhipara',on:11,exp:'Poultry trader; collected birds, 6 Jan',hand:1,out:'ICU, recovered',lab:'c'},
+{id:'K08',ini:'NM',age:38,sex:'M',h:'Dakshinpara',on:12,exp:'Buried dead birds, 7 Jan',hand:1,out:'Recovered',lab:'p'},
+{id:'K09',ini:'LD',age:6,sex:'F',h:'Majhipara',on:12,exp:'None handled; lives beside trader’s courtyard',hand:0,out:'Recovered',lab:'c'},
+{id:'K10',ini:'SB',age:45,sex:'F',h:'Dakshinpara',on:13,exp:'Plucked a chicken',hand:1,out:'Recovered',lab:'c'},
+{id:'K11',ini:'RD',age:30,sex:'F',h:'Uttarpara',on:17,exp:'No poultry; nursed K01 in hospital 10–13 Jan',hand:0,out:'Recovered',lab:'c',late:1}];
+const pop={Dakshinpara:420,Majhipara:310,Uttarpara:380,Purbapara:290};
+const exposures=[
+{k:'hand',t:'Handled sick or dead poultry',a:9,c:4},
+{k:'mkt',t:'Visited the live bird market',a:4,c:9},
+{k:'eat',t:'Ate cooked chicken',a:6,c:18},
+{k:'pond',t:'Bathed in or used Dakshinpara pond',a:5,c:12}];
+const NCASE=10,NCTL=30;
+
+const Q={
+q1a:{t:'What do you do first?',s:1,o:[
+['Verify: call the treating physician, review records and X-rays, confirm each patient’s residence and onset date',1,'Right. Confirm the diagnosis and that the cases are real and linked before mobilising everything.'],
+['Brief the media that a new disease has appeared',0,'Too early; unverified announcements cause panic and lose trust.'],
+['Ask Animal Husbandry to cull all poultry in the block',0,'Culling needs evidence of an animal outbreak and a decision by the veterinary authorities.'],
+['Wait a week to see whether more cases come',0,'A SARI cluster with a death is an unusual event; delay costs lives.']],why:'Verification is quick: it is done by phone and record review on the same morning, not by waiting for lab results.'},
+q1b:{t:'Is this more cases than expected?',s:1,o:[
+['Yes: 4 admissions in 4 days against a baseline of 0–1 a month',1,'Right. That is far above the expected count for the place and season.'],
+['No: four cases are too few to call an outbreak',0,'Small numbers can be an outbreak when the baseline is near zero.'],
+['Cannot say until the lab confirms an agent',0,'Outbreaks are recognised on epidemiological grounds; the lab tells you what, not whether.']],why:'Compare observed with expected for the same place and time of year.'},
+q1c:{t:'Which features make this a high-priority signal?',tag:'Select all that apply',s:0,o:[
+['Clustering of SARI cases in one village',1,'Yes. Geographic clustering suggests a common exposure.'],
+['Death of a previously healthy young adult',1,'Yes. Severe disease in the young and healthy is a classic warning sign of a novel pathogen.'],
+['Unexplained poultry deaths at the same time',1,'Yes. A concurrent animal die-off suggests a zoonosis.'],
+['The month is January',0,'Season alone is not a warning sign; respiratory illness is common in winter.']],why:'Each of the first three alone would justify escalation to the State Surveillance Unit within 24 hours.'},
+q2a:{t:'Who should be on the Rapid Response Team?',tag:'Select all that apply',s:0,o:[
+['Epidemiologist (you, the DSO)',1,'Yes. Leads the investigation.'],
+['Physician',1,'Yes. Examines cases and guides clinical management.'],
+['Microbiologist or trained lab technician',1,'Yes. Collects, packs and ships specimens correctly.'],
+['Veterinary officer from Animal Husbandry',1,'Yes. Poultry deaths make this a One Health event.'],
+['Entomologist',0,'No vector is suggested by a respiratory illness with poultry deaths.'],
+['Health educator or IEC officer',1,'Yes. Communication with the community starts on day one.']],why:'Match the team to the problem: a respiratory illness with an animal link.'},
+q2b:{t:'What goes in the field kit?',tag:'Select all that apply',s:0,o:[
+['Fit-tested N95 respirators, eye protection, gowns and gloves',1,'Yes. Assume an airborne pathogen until proven otherwise.'],
+['Swabs, viral transport medium and a cold box with ice packs',1,'Yes. For nasopharyngeal and throat swabs.'],
+['Oseltamivir for treatment of suspected cases',1,'Yes. Severe influenza is treated without waiting for the lab.'],
+['Case investigation forms and a line-list template',1,'Yes. Standard forms make data comparable.'],
+['Larvicide and fogging machine',0,'No vector-borne disease is suspected.']],why:'Protect the team, collect specimens, treat, and record.'},
+q2c:{t:'Who must be informed before the team leaves?',s:1,o:[
+['District Collector, State Surveillance Officer and the District Animal Husbandry Officer',1,'Right. Administrative, state IDSP and veterinary authorities all need to know now.'],
+['Nobody until the lab confirms an agent',0,'Unusual events are reported within 24 hours, before confirmation.'],
+['Only the Block Medical Officer',0,'This needs escalation beyond the block.']],why:'Early notification brings resources, and the veterinary side has its own legal duties.'},
+q3a:{t:'Which suspected case definition will you adopt?',s:1,o:[
+['Any person in the district with fever since 1 January',0,'Far too broad: you would count every fever in the district.'],
+['Any person in Kanaipur with fever and cough who handled sick poultry',0,'This builds the suspected exposure into the definition, so you could never test it.'],
+['Any person living in or visiting Kanaipur GP since 1 January with fever (38 °C or more) and cough or breathing difficulty, onset on or after 1 January',1,'Right. Clinical criteria plus place and time, sensitive enough for case finding.'],
+['Any person admitted with SARI from Kanaipur who tested positive for influenza',0,'Too specific for now; you would miss milder cases and those not yet tested.']],why:'A good working definition is simple, sensitive and free of the exposure under study.'},
+q3b:{t:'Which elements belong in a case definition?',tag:'Select all that apply',s:0,o:[
+['Clinical criteria',1,'Yes. Signs and symptoms, later lab criteria.'],
+['Time',1,'Yes. Period of onset.'],
+['Place',1,'Yes. The geographic area.'],
+['Person',1,'Yes. Characteristics, if relevant (here, residents and visitors).'],
+['The exposure you suspect',0,'No. Exposure is what the analytical study must test.']],why:'Clinical criteria with time, place and person.'},
+q4a:{t:'How will you search for more cases?',tag:'Select all that apply',s:0,o:[
+['House-to-house search in all four hamlets with ASHAs',1,'Yes. Includes milder cases who never reached hospital.'],
+['Review OPD and IPD registers at the PHC, district hospital and private clinics since 1 January',1,'Yes. Finds cases treated elsewhere.'],
+['Ask local pharmacists about people buying cough and fever medicine',1,'Yes. A useful extra source in rural areas.'],
+['Count only patients admitted to the district hospital',0,'You would miss mild and early cases and bias the picture toward severe disease.']],why:'Active, multi-source case finding gives the true size and spectrum of illness.'},
+q5a:{t:'What does the epidemic curve suggest?',s:1,o:[
+['A single point-source exposure on one day, such as one shared meal',0,'Onsets would be tighter, within one incubation range from a single moment.'],
+['A common-source exposure continuing over several days',1,'Right. Cases start 1–7 days after the die-off began and keep coming while birds were dying and being handled.'],
+['Propagated person-to-person spread with successive generations',0,'There are no stepwise waves one incubation period apart.']],why:'Read the curve against the die-off window: cases follow the period when sick and dead birds were being handled.'},
+q5b:{t:'Taking person, place and time together, what stands out?',s:1,o:[
+['Children are most affected, suggesting a school source',0,'Only 2 of 10 cases are children.'],
+['Risk is highest in Dakshinpara, where the flocks died, across all ages and both sexes',1,'Right. Exposure, not age or sex, explains risk.'],
+['Men are mainly affected, suggesting an occupational exposure at the market',0,'Cases are split equally, 5 men and 5 women.']],why:'This pattern generates the hypothesis you will test next.'},
+q5c:{t:'What are the attack rates in Dakshinpara (7 cases, population 420) and Majhipara (3 cases, population 310)?',s:1,o:[
+['7% and 3%',0,'These are the case counts, not rates: divide by each hamlet’s population.'],
+['1.67% and 0.97%',1,'Right. 7 ÷ 420 × 100 = 1.67%; 3 ÷ 310 × 100 = 0.97%. Risk is highest where the flocks died.'],
+['0.50% and 0.21%',0,'This divides by the whole village (1,400). Use each hamlet’s own population as the denominator.'],
+['16.7% and 9.7%',0,'A decimal slip: 7 ÷ 420 = 0.0167, which is 1.67%.']],why:'The denominator is the population at risk in that hamlet.'},
+q6a:{t:'Which hypotheses are worth testing?',tag:'Select all that apply',s:0,o:[
+['Direct contact with sick or dead backyard poultry',1,'Yes. Fits time, place and the interviews.'],
+['Exposure at the live bird market or through the trader',1,'Yes. Plausible, and worth testing against direct contact.'],
+['Person-to-person spread',1,'Yes. Not the main pattern so far, but it must be monitored; it changes control measures.'],
+['Nipah virus from fruit bats',0,'No encephalitis, no date-palm sap or bat link, and it would not explain the bird deaths.'],
+['Seasonal influenza A(H3N2)',0,'It does not explain the bird deaths or severe illness in healthy young adults.']],why:'Hypotheses must explain the descriptive pattern and be testable with the data you can collect.'},
+q7a:{t:'Which study design fits best here?',s:1,o:[
+['Case-control study with neighbourhood controls',1,'Right. Quick, efficient for a small number of cases, tests several exposures at once.'],
+['Cross-sectional survey of the whole district',0,'Slow, expensive, and dilutes the signal.'],
+['Randomised controlled trial',0,'Exposures cannot be randomly assigned.'],
+['Ecological study comparing blocks',0,'Group-level data cannot link exposure to individual illness.']],why:'A retrospective cohort of Dakshinpara would also be valid, but cases are spread across hamlets; case-control is faster.'},
+q7b:{t:'How do you interpret the handling result (OR about 58, 95% CI about 6 to 590)?',s:1,o:[
+['No conclusion is possible because the interval is so wide',0,'The interval is wide, but its lower limit is far above 1.'],
+['A strong association, imprecise because of small numbers; handling sick or dead birds is the likely exposure',1,'Right. Market, chicken eaten and pond show ORs near 1 with intervals that include 1.'],
+['It proves that every case was infected by handling birds',0,'One case (K09) handled no birds; association is not proof for every individual.']],why:'Look at the lower confidence limit and compare with the other exposures.'},
+q7c:{t:'Which is the correct 2 × 2 table for “handled sick or dead poultry”? (9 of 10 cases and 4 of 30 controls were exposed)',s:1,o:[
+['Cases: 9 exposed, 1 not exposed · Controls: 4 exposed, 26 not exposed',1,'Right. a = 9, b = 1, c = 4, d = 26.'],
+['Cases: 9 exposed, 10 not exposed · Controls: 4 exposed, 30 not exposed',0,'The totals have been put in the “not exposed” cells. Not exposed = total − exposed.'],
+['Cases: 9 exposed, 4 not exposed · Controls: 1 exposed, 26 not exposed',0,'Cells are mixed up: the 4 exposed are controls, not cases.']],why:'Rows are cases and controls; columns are exposed and not exposed. Each row adds up to its group total.'},
+q7d:{t:'Using the correct table from the question above, what is the odds ratio for handling sick or dead poultry?',s:1,o:[
+['58.5',1,'Right. (9 × 26) ÷ (1 × 4) = 234 ÷ 4 = 58.5.'],
+['6.75',0,'This compares the proportions exposed (0.90 ÷ 0.133), not the odds.'],
+['2.25',0,'This is just 9 ÷ 4; it ignores the unexposed cells.'],
+['0.017',0,'This is (b × c) ÷ (a × d), the inverse.']],why:'OR = (a × d) ÷ (b × c): the odds of exposure among cases divided by the odds among controls.'},
+q8a:{t:'How will you collect and send human specimens?',tag:'Select all that apply',s:0,o:[
+['Nasopharyngeal and throat swabs in viral transport medium; lower-tract samples from ventilated patients',1,'Yes. Standard specimens for influenza.'],
+['Keep at 2–8 °C and reach the lab within 72 hours; freeze at −70 °C if longer',1,'Yes. Preserves viral RNA.'],
+['Triple packaging with the specimen form and a line-list copy',1,'Yes. Safe transport and traceability.'],
+['Hold oseltamivir until the swab has been taken, however long that takes',0,'Collect before treatment only if it causes no delay; never delay treatment.'],
+['Send in a plain tube at room temperature',0,'Viral RNA degrades; results become unreliable.']],why:'Good specimens, the right medium and a cold chain decide whether the lab can answer.'},
+q8b:{t:'Influenza A positive, but negative for H1N1pdm09 and H3. What does this mean?',s:1,o:[
+['The test failed; repeat it next week',0,'The positive matrix gene result is valid.'],
+['Influenza A of a subtype not on the seasonal panel, possibly novel; refer to ICMR-NIV Pune and notify the State and NCDC at once',1,'Right. With the bird deaths, avian influenza is the leading suspicion.'],
+['It is ordinary seasonal flu; no further action',0,'Seasonal subtypes were tested and ruled out.']],why:'“Unsubtypable influenza A” is a red flag that triggers urgent referral.'},
+q8c:{t:'What does case K11 tell you?',s:1,o:[
+['The virus now spreads easily in the community',0,'One case among close carers is not sustained community spread.'],
+['Probable limited human-to-human transmission through close unprotected care; tighten hospital infection control and trace her contacts',1,'Right. Keep watching for further generations of cases.'],
+['K11 is a coincidence and can be ignored',0,'A confirmed H5N1 case with no animal exposure must be investigated fully.']],why:'One generation of spread to a close carer has been seen before with H5N1; sustained chains have not.'},
+q9a:{t:'Which control measures do you recommend?',tag:'Select all that apply',s:0,o:[
+['Isolate cases with standard, contact, droplet and airborne precautions',1,'Yes. Protects health workers and other patients.'],
+['Oseltamivir for all suspected cases at once, without waiting for results',1,'Yes. Early treatment reduces severity and death.'],
+['List close contacts, give oseltamivir prophylaxis, and monitor them for 10 days after last exposure',1,'Yes. Detects and prevents secondary cases.'],
+['Culling of poultry within 1 km and surveillance in a 10 km zone by Animal Husbandry',1,'Yes. Removes the animal source.'],
+['PPE and prophylaxis for culling teams; safe disposal of carcasses',1,'Yes. Cullers are a high-exposure group.'],
+['Mass antibiotic prophylaxis for the village',0,'Antibiotics do nothing against influenza and breed resistance.'],
+['Close all schools in the district',0,'Not justified without sustained human-to-human spread.']],why:'Act on the source (birds), the cases, and the contacts together.'},
+q9b:{t:'Does this event have to be notified to WHO?',s:1,o:[
+['Yes. Human infection with a new influenza subtype is always notifiable under IHR, through the National IHR Focal Point',1,'Right. NCDC handles the notification.'],
+['No, only if it spreads to another country',0,'IHR lists it among events always notifiable, wherever it occurs.'],
+['Only if more than 50 people are affected',0,'There is no size threshold for this event.']],why:'Some events are always notifiable under IHR (2005); novel human influenza is one.'},
+q10a:{t:'Which message would you give the panchayat meeting?',s:1,o:[
+['“There is nothing to worry about; carry on as usual.”',0,'False reassurance destroys trust when cases appear.'],
+['“Bird flu has been found in Kanaipur birds and a few people. Do not touch sick or dead birds; report bird deaths to the ASHA or vet; see a doctor quickly for fever with cough. Owners will be compensated for culled birds.”',1,'Right. Honest, specific actions, and a reason to report.'],
+['“Stay indoors and avoid all chicken and eggs.”',0,'Properly cooked poultry and eggs are safe; vague fear harms livelihoods without reducing risk.']],why:'Say what is known, what to do, and why it is in people’s interest to cooperate.'},
+q10b:{t:'Which steps keep the field team safe?',tag:'Select all that apply',s:0,o:[
+['Fit-check N95s and train in putting on and taking off PPE',1,'Yes. Most exposure happens while removing PPE.'],
+['Daily temperature checks for team members for 10 days after the last field visit',1,'Yes. Early detection in your own team.'],
+['Oseltamivir prophylaxis for team members with unprotected exposure',1,'Yes. Per national guidelines.'],
+['Skip PPE in homes where no one is ill',0,'Household birds and surfaces may still be contaminated.']],why:'The team is exposed too; plan for its safety as you plan the investigation.'}
+};
+
+let st={cur:0,seen:0,ans:{},score:0,cls:{}};
+try{const v=JSON.parse(localStorage.getItem('kanaipur')||'null');if(v&&v.ans)st=v}catch(e){}
+const save=()=>{try{localStorage.setItem('kanaipur',JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s);
+const maxScore=Object.keys(Q).length+3;
+
+function renderQ(id){
+  const q=Q[id],el=document.querySelector('[data-q="'+id+'"]');
+  const ty=q.s?'radio':'checkbox',a=st.ans[id];
+  el.className='q';
+  el.innerHTML='<p class="qt">'+q.t+(q.tag?'<span class="tag">'+q.tag+'</span>':'')+'</p>'+q.o.map((o,i)=>'<label class="opt" id="'+id+'o'+i+'"><input type="'+ty+'" name="'+id+'" value="'+i+'"><span>'+o[0]+'<span class="fb" hidden>'+o[2]+'</span></span></label>').join('')+
+  '<div class="row"><button class="btn" data-sub="'+id+'">Check answer</button><button class="btn sec" data-retry="'+id+'" hidden>Try again</button></div><div class="verdict" aria-live="polite"></div><div class="why" hidden>'+q.why+'</div>';
+  if(a)showQ(id,a.sel,a.ok);
+}
+function showQ(id,sel,ok){
+  const q=Q[id],el=document.querySelector('[data-q="'+id+'"]');
+  q.o.forEach((o,i)=>{const L=el.querySelector('#'+id+'o'+i),inp=L.querySelector('input');inp.checked=sel.includes(i);inp.disabled=true;
+    const show=sel.includes(i)||o[1];L.classList.toggle('r',!!o[1]&&show);L.classList.toggle('w',!o[1]&&sel.includes(i));L.querySelector('.fb').hidden=!show});
+  const v=el.querySelector('.verdict');v.textContent=ok?'Correct.':'Not quite: the right answers are marked in green.';v.className='verdict '+(ok?'r':'w');
+  el.querySelector('.why').hidden=false;el.querySelector('[data-sub]').hidden=true;el.querySelector('[data-retry]').hidden=false;
+}
+function submitQ(id){
+  const el=document.querySelector('[data-q="'+id+'"]'),q=Q[id];
+  const sel=[...el.querySelectorAll('input:checked')].map(x=>+x.value);
+  if(!sel.length){const v=el.querySelector('.verdict');v.textContent='Choose an answer first.';v.className='verdict w';return}
+  const right=q.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);
+  const ok=sel.length===right.length&&right.every(i=>sel.includes(i));
+  if(!st.ans[id]){st.ans[id]={sel,ok,first:ok};if(ok)st.score++}else st.ans[id]={...st.ans[id],sel,ok};
+  save();showQ(id,sel,ok);updFile();
+}
+function retryQ(id){const a=st.ans[id];delete st.ans[id];renderQ(id);st.ans[id]=a;
+  const el=document.querySelector('[data-q="'+id+'"]');el.dataset.retry='1'}
+
+// classification
+const people=[
+{k:'K09',d:'6-year-old girl, Majhipara. Fever 38.6 °C and fast breathing from 12 January.',a:'yes',fb:'Meets the definition: place, time, fever with breathing difficulty.'},
+{k:'X1',d:'70-year-old man with COPD, Uttarpara. Cough and fever since 26 December.',a:'no',fb:'Onset before 1 January: outside the time limit. Chronic cough is a common trap.'},
+{k:'Y2',d:'24-year-old woman, Purbapara. Fever and diarrhoea from 13 January, no cough or breathlessness.',a:'no',fb:'No respiratory criterion: not a case.'}];
+function renderCls(){
+  $('#classify').innerHTML=people.map(p=>{const v=st.cls[p.k];const bt=(val,lab)=>'<button type="button" class="btn sec" data-cls="'+p.k+'" data-val="'+val+'"'+(v?' disabled':'')+' aria-pressed="'+(v&&v.val===val)+'">'+lab+'</button>';
+    return '<div class="q" style="margin:10px 0"><p style="margin:0 0 8px">'+p.d+'</p><div class="row" style="margin:0">'+bt('yes','Suspected case')+bt('no','Not a case')+'</div><div class="verdict '+(v?(v.ok?'r':'w'):'')+'">'+(v?(v.ok?'Correct. ':'Not quite. ')+p.fb:'')+'</div></div>'}).join('');
+}
+function clsPick(k,val){if(st.cls[k])return;const p=people.find(z=>z.k===k),ok=val===p.a;st.cls[k]={val,ok};if(ok)st.score++;save();renderCls();updFile()}
+const labDone=()=>!!st.ans.q8b;
+function labPill(c){
+  if(!labDone())return '<span class="pill p-s">Suspected</span>';
+  return c.lab==='c'?'<span class="pill p-c">Confirmed</span>':'<span class="pill p-p">Probable</span>';
+}
+function known(){return cases.filter(c=>!c.late||labDone())}
+function renderLL(){
+  const rows=known();
+  $('#ll').innerHTML='<thead><tr><th>ID</th><th>Initials</th><th class="n">Age</th><th>Sex</th><th>Hamlet</th><th class="n">Onset</th><th>Exposure reported</th><th>Outcome</th><th>Status</th></tr></thead><tbody>'+
+  rows.map(c=>'<tr><td>'+c.id+'</td><td>'+c.ini+'</td><td class="n">'+c.age+'</td><td>'+c.sex+'</td><td>'+c.h+'</td><td class="n">'+c.on+' Jan</td><td>'+c.exp+'</td><td>'+c.out+'</td><td>'+labPill(c)+'</td></tr>').join('')+'</tbody>';
+}
+
+// epidemic curve
+const cs=$('#curveSvg');
+function drawCurve(){
+  const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;
+  const rows=known(),d0=1,d1=20,mL=34,mR=10,mT=16,mB=40;
+  const n=d1-d0+1,bw=(W-mL-mR)/n,maxY=3,sq=Math.min(bw-2,46);
+  const need=Math.round(mT+mB+maxY*(sq+2)+28);if(Math.abs(H-need)>3){cs.parentNode.style.minHeight=need+'px';return}
+  const x=d=>mL+(d-d0)*bw,yb=H-mB;
+  let s='<rect x="'+x(3)+'" y="'+mT+'" width="'+(bw*5)+'" height="'+(yb-mT)+'" fill="var(--tape)" opacity=".35"/>';
+  for(let k=0;k<=maxY;k++){const y=yb-k*(sq+2);s+='<line x1="'+mL+'" x2="'+(W-mR)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(mL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="var(--mute)">'+k+'</text>'}
+  const cnt={};
+  rows.forEach(c=>{const i=cnt[c.on]=(cnt[c.on]||0);cnt[c.on]++;
+    const col=!labDone()?'var(--c3)':(c.lab==='c'?'var(--c1)':'var(--c2)');
+    const X=x(c.on)+(bw-sq)/2,Y=yb-(i+1)*(sq+2)+1;
+    s+='<rect x="'+X+'" y="'+Y+'" width="'+sq+'" height="'+sq+'" rx="2" fill="'+col+'"/>';
+    if(sq>26)s+='<text x="'+(X+sq/2)+'" y="'+(Y+sq/2+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="stroke:none">'+c.id.slice(1)+'</text>'});
+  const step=W<520?2:1;
+  for(let d=d0;d<=d1;d+=step)s+='<text x="'+(x(d)+bw/2)+'" y="'+(yb+18)+'" text-anchor="middle" font-size="13" fill="var(--mute)">'+d+'</text>';
+  s+='<text x="'+(mL+(W-mL-mR)/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="13" fill="var(--mute)">Date of onset, January</text>';
+  s+='<text x="'+(x(3)+4)+'" y="'+(mT+14)+'" font-size="13" fill="var(--ink)">Die-off</text>';
+  cs.innerHTML=s;
+}
+const roC=new ResizeObserver(drawCurve);roC.observe(cs);
+
+// sketch map
+const ms=$('#mapSvg');
+const ham=[{n:'Dakshinpara',x:.27,y:.68},{n:'Majhipara',x:.5,y:.38},{n:'Uttarpara',x:.76,y:.25},{n:'Purbapara',x:.78,y:.72}];
+function drawMap(){
+  const W=ms.clientWidth,H=ms.clientHeight;if(!W)return;
+  const r=Math.min(W,H)*(W<520?.14:.17);let s='';
+  s+='<path d="M0 '+(H*.52)+' C'+(W*.3)+' '+(H*.46)+' '+(W*.55)+' '+(H*.58)+' '+W+' '+(H*.5)+'" stroke="var(--line)" stroke-width="10" fill="none"/>';
+  ham.forEach(h=>{s+='<circle cx="'+(h.x*W)+'" cy="'+(h.y*H)+'" r="'+r+'" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><text x="'+(h.x*W)+'" y="'+(h.n==='Dakshinpara'?h.y*H+r+18:h.y*H-r-8)+'" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">'+h.n+'</text>'});
+  const P=ham[0];s+='<ellipse cx="'+(P.x*W-r*.45)+'" cy="'+(P.y*H+r*.5)+'" rx="'+(r*.32)+'" ry="'+(r*.18)+'" fill="var(--c4)" opacity=".5"/>';
+  const mk=ham[2];s+='<rect x="'+(mk.x*W+r*.25)+'" y="'+(mk.y*H+r*.3)+'" width="16" height="12" fill="var(--c4)"/>';
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const D=ham[0];for(let i=0;i<6;i++){const a=rnd()*6.28,d=rnd()*r*.75;s+='<path d="M'+(D.x*W+Math.cos(a)*d)+' '+(D.y*H+Math.sin(a)*d-6)+' l6 10 h-12z" fill="var(--tape)" stroke="#16191d" stroke-width=".8"/>'}
+  const tr=ham[1];s+='<path d="M'+(tr.x*W+r*.4)+' '+(tr.y*H-r*.2-6)+' l6 10 h-12z" fill="var(--tape)" stroke="#16191d" stroke-width=".8"/>';
+  known().forEach(c=>{const h=ham.find(z=>z.n===c.h);const a=rnd()*6.28,d=(.2+rnd()*.6)*r;s+='<circle cx="'+(h.x*W+Math.cos(a)*d)+'" cy="'+(h.y*H+Math.sin(a)*d)+'" r="6" fill="var(--c1)" stroke="var(--bg)" stroke-width="1.5"/>'});
+  ms.innerHTML=s;
+}
+const roM=new ResizeObserver(drawMap);roM.observe(ms);
+
+// attack rates
+function renderAR(){
+  const rows=Object.keys(pop).map(h=>{const n=cases.filter(c=>!c.late&&c.h===h).length;return {h,n,p:pop[h]}});
+  $('#ar').innerHTML='<thead><tr><th>Hamlet</th><th class="n">Cases</th><th class="n">Population</th><th class="n">Attack rate %</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td>'+r.h+'</td><td class="n">'+r.n+'</td><td class="n">'+r.p.toLocaleString('en-IN')+'</td><td class="n">'+((r.h==='Dakshinpara'||r.h==='Majhipara')&&!st.ans.q5c?'<b>?</b>':(r.n/r.p*100).toFixed(2))+'</td></tr>').join('')+
+  '<tr><td><b>Total</b></td><td class="n"><b>10</b></td><td class="n"><b>1,400</b></td><td class="n"><b>0.71</b></td></tr></tbody>';
+}
+function renderPers(){
+  const base=cases.filter(c=>!c.late);
+  const g=[['0–14 years',c=>c.age<15,380],['15–44 years',c=>c.age>=15&&c.age<45,640],['45 years and over',c=>c.age>=45,380],['Male',c=>c.sex==='M',710],['Female',c=>c.sex==='F',690]];
+  $('#pers').innerHTML='<thead><tr><th>Group</th><th class="n">Cases</th><th class="n">Population</th><th class="n">Attack rate %</th></tr></thead><tbody>'+
+  g.map(r=>{const n=base.filter(r[1]).length;return '<tr><td>'+r[0]+'</td><td class="n">'+n+'</td><td class="n">'+r[2]+'</td><td class="n">'+(n/r[2]*100).toFixed(2)+'</td></tr>'}).join('')+'</tbody>';
+}
+
+// case-control
+function renderCC(){
+  $('#cc').innerHTML='<thead><tr><th>Exposure (7 days before onset)</th><th class="n">Cases exposed (of 10)</th><th class="n">Controls exposed (of 30)</th></tr></thead><tbody>'+
+  exposures.map(e=>'<tr><td>'+e.t+'</td><td class="n">'+e.a+'</td><td class="n">'+e.c+'</td></tr>').join('')+'</tbody>';
+  $('#expBtns').innerHTML=exposures.map((e,i)=>'<button type="button" class="btn sec" data-exp="'+i+'" aria-pressed="false">'+e.t+'</button>').join('');
+}
+function orCalc(a,b,c,d){const or=(a*d)/(b*c),se=Math.sqrt(1/a+1/b+1/c+1/d);return {or,lo:Math.exp(Math.log(or)-1.96*se),hi:Math.exp(Math.log(or)+1.96*se)}}
+const f1=v=>v>=100?Math.round(v).toString():v.toFixed(v>=10?1:2);
+function showExp(i){
+  const e=exposures[i],v=[e.a,NCASE-e.a,e.c,NCTL-e.c],r=orCalc(...v);
+  document.querySelectorAll('[data-exp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.exp===i)));
+  $('#ttab').innerHTML='<tr><th></th><th>Exposed</th><th>Not exposed</th></tr><tr><th>Cases</th><td>'+v[0]+'<small>a</small></td><td>'+v[1]+'<small>b</small></td></tr><tr><th>Controls</th><td>'+v[2]+'<small>c</small></td><td>'+v[3]+'<small>d</small></td></tr>';
+  $('#orOut').textContent=f1(r.or);$('#ciOut').textContent='95% CI (Woolf) '+f1(r.lo)+' to '+f1(r.hi);
+  const m=$('#orMsg');m.textContent=r.lo>1?'The interval excludes 1: a real association.':'The interval includes 1: no clear association.';m.className='verdict '+(r.lo>1?'r':'');
+}
+
+// file panel
+function updFile(){
+  const s=st.seen,L=labDone(),k=L?11:s>=4?10:4,dth=s>=4?2:1;
+  $('#fCases').textContent=k;$('#fDeaths').textContent=dth;$('#fScore').textContent=st.score+'/'+maxScore;
+  $('#fAgent').textContent=L?'Influenza A(H5N1), confirmed by NIV Pune':s>=8?'Influenza A, subtype pending':'Unknown';
+  $('#fAgent').style.color=L?'var(--c1)':'inherit';
+  $('#fHyp').textContent=s>=7?'Handling sick or dead poultry (OR about 58)':s>=5?'Contact with sick or dead backyard poultry':'Not yet formed';
+  const notes=['4 SARI admissions from Kanaipur; 1 death.','4 SARI admissions; signal verified, outbreak declared.','RRT assembled and equipped; State and AHD informed.','Working case definitions adopted.','Active search: 10 suspected cases, 2 deaths.','Cases cluster after the poultry die-off; highest risk in Dakshinpara.','Hypotheses formed; case-control study planned.','Handling sick or dead poultry strongly associated with illness.','H5N1 confirmed in humans and poultry; new case K11 without poultry contact.','Culling done; 86 contacts followed, no new cases.','Community informed; team safety plan in place.','Situation report ready.'];
+  $('#fNote').textContent=notes[Math.min(st.cur,11)];
+  [...$('#route').children].forEach((b,i)=>{b.classList.toggle('cur',i===st.cur);b.classList.toggle('done',i<st.seen&&i!==st.cur)});
+}
+function sitrep(){
+  return 'SITUATION REPORT: Cluster of SARI, Kanaipur GP\nDate: 26 January · Prepared by: District Surveillance Officer\n\n'+
+  'Signal: 13 Jan, 4 SARI admissions from Kanaipur in 4 days against a baseline of 0–1 a month; 1 death; concurrent backyard poultry deaths.\n\n'+
+  'Descriptive: 11 cases (10 confirmed, 1 probable), 2 deaths (CFR 18%). Onsets 8–17 Jan; 10 cases 8–13 Jan following poultry die-off of 3–7 Jan. Attack rate highest in Dakshinpara (1.67%), then Majhipara (0.97%). Ages 6–62 years; 5 males, 6 females.\n\n'+
+  'Analytical: case-control study, 10 cases and 30 neighbourhood controls. Handling sick or dead poultry OR 58.5 (95% CI 5.8–590). Market visit, chicken consumption and pond use not associated.\n\n'+
+  'Laboratory: VRDL influenza A positive, unsubtypable. ICMR-NIV Pune confirmed A(H5N1) (19 Jan). ICAR-NIHSAD Bhopal confirmed HPAI H5N1 in poultry (18 Jan). Case K11 (carer of K01, no poultry contact) suggests limited human-to-human transmission.\n\n'+
+  'Actions taken: isolation and oseltamivir for cases; 86 contacts on prophylaxis and 10-day follow-up (4 febrile, all negative); culling in 1 km zone and surveillance in 10 km zone by AHD; PPE and prophylaxis for cullers; risk communication through panchayat and ASHAs; IHR notification through NCDC.\n\n'+
+  'Recommendations: continue active fever and SARI surveillance in the 10 km zone for at least two incubation periods after the last case; strengthen hospital infection control; ensure prompt compensation to poultry owners; maintain joint human-animal surveillance.';
+}
+function finalScore(){$('#finalScore').textContent=st.score+' / '+maxScore;const p=st.score/maxScore;$('#finalNote').textContent=p>=.85?'Excellent field judgement.':p>=.6?'Sound work; review the steps marked in red.':'Worth a second run: revisit the facilitator notes.'}
+
+function go(n,push){
+  n=Math.max(0,Math.min(N-1,n));st.cur=n;if(n>st.seen)st.seen=n;save();
+  document.querySelectorAll('main section').forEach((s,i)=>s.classList.toggle('on',i===n));
+  if(n===4)renderLL();
+  if(n===5){drawCurve();drawMap()}
+  $('#revealBox').hidden=!(st.ans.q8b);
+  if(n===11){if(!$('#sitrep').dataset.ed)$('#sitrep').textContent=sitrep();finalScore()}
+  updFile();
+  if(push!==false&&location.hash!=='#step-'+n)history.replaceState(null,'','#step-'+n);
+  const r=$('#route').children[n];if(r)r.scrollIntoView({block:'nearest',inline:'nearest'});
+  window.scrollTo({top:n?document.querySelector('.wrap').offsetTop-10:0});
+}
+
+$('#route').innerHTML=steps.map((s,i)=>'<button type="button" data-go="'+i+'"><span class="dot">'+(i||'i')+'</span><span class="lab">'+s+'</span></button>').join('');
+Object.keys(Q).forEach(renderQ);
+renderCls();renderAR();renderPers();renderCC();renderLL();showExp(0);
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+  const s=e.target.closest('[data-sub]');if(s){submitQ(s.dataset.sub);if(s.dataset.sub==='q5c')renderAR();if(s.dataset.sub==='q8b'){$('#revealBox').hidden=false;st.seen=Math.max(st.seen,8);renderLL();updFile()}return}
+  const r=e.target.closest('[data-retry]');if(r){retryQ(r.dataset.retry);return}
+  const x=e.target.closest('[data-exp]');if(x){showExp(+x.dataset.exp);return}
+  const c=e.target.closest('[data-cls]');if(c)clsPick(c.dataset.cls,c.dataset.val);
+});
+$('#sitrep').addEventListener('input',()=>{$('#sitrep').dataset.ed=1});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#sitrep').innerText);$('#copyMsg').textContent='Copied.'}catch(e){$('#copyMsg').textContent='Copy blocked here; select the text and copy it.'}});
+$('#resetBtn').addEventListener('click',()=>{st={cur:0,seen:0,ans:{},score:0,cls:{}};save();Object.keys(Q).forEach(renderQ);renderCls();renderAR();showExp(0);delete $('#sitrep').dataset.ed;go(0)});
+const fromHash=()=>{const m=/^#step-(\d+)$/.exec(location.hash);return m?+m[1]:null};
+window.addEventListener('hashchange',()=>{const h=fromHash();if(h!==null&&h!==st.cur)go(h,false)});
+const h0=fromHash();go(h0!==null?h0:st.cur,false);
+}
+</script>
+</body>
+</html>
