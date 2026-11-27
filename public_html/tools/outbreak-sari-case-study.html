@@ -109,6 +109,34 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
 @media(max-width:600px){.calc{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stats b{font-size:20px}}
 @media(prefers-reduced-motion:no-preference){main section.on{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.game{border-color:color-mix(in srgb,var(--red) 45%,var(--line));border-width:1.5px}
+.gk{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--red)}
+:root[data-theme=dark] .gk{color:var(--tape)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .gk{color:var(--tape)}}
+.ord{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;counter-reset:o}
+.ord li{counter-increment:o;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);min-height:48px}
+.ord li::before{content:counter(o);font-weight:800;width:1.6em;text-align:center;color:var(--mute)}
+.ord li[draggable=true]{cursor:grab}.ord li.drag{opacity:.4}.ord li.over{border-color:var(--c4);background:var(--panel)}
+.ord .ot{flex:1}.grip{color:var(--mute);letter-spacing:-2px}
+.mv{display:flex;gap:4px}.ib{width:40px;height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.ib:focus-visible{outline:3px solid var(--c4)}
+.gr{background:color-mix(in srgb,var(--ok) 14%,var(--bg))!important;border-color:var(--ok)!important}
+.gw{background:color-mix(in srgb,var(--bad) 12%,var(--bg))!important;border-color:var(--bad)!important}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1.5px dashed var(--line);border-radius:10px;min-height:58px;margin:8px 0}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bin{border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:110px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:var(--panel)}
+.bin>b{font-size:14px}.bin.over,.bin:focus-visible{outline:3px solid var(--c4)}
+.chip{font:inherit;font-size:14px;text-align:left;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;cursor:pointer;min-height:40px}
+.chip.sel{border-color:var(--c4);box-shadow:0 0 0 3px color-mix(in srgb,var(--c4) 35%,transparent)}
+.chip small{display:block;font-size:12px;color:var(--bad);margin-top:2px}
+.chip:disabled{cursor:default;color:var(--ink)}
+.unit{color:var(--mute)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.spr{text-align:center;padding:8px 0}.sprtop{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.clock{font-weight:800;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}.clock.low{color:var(--bad)}
+.sprq{font-size:20px;font-weight:700;max-width:none;margin:22px auto;min-height:3.2em;text-wrap:balance}
+.spr .row{justify-content:center}.btn.tf{min-width:130px;font-size:18px}
+.okc{color:var(--ok)}.badc{color:var(--bad)}
+.chal{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 </style>
 </head>
 <body>
@@ -129,8 +157,9 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <p class="sess">Day 1, Session 1 · read before you start</p>
 <p>Kanaipur is a gram panchayat of four hamlets (Dakshinpara, Majhipara, Uttarpara and Purbapara), about 1,400 people, 18 km from the district hospital. Most households keep backyard poultry; a weekly live bird market runs at the edge of Uttarpara.</p>
 <p>It is the morning of <b class="nw">13 January</b>. The cause of the illness is not known. Do not assume a diagnosis: let the evidence lead you, as you would in the field.</p>
-<div class="memo"><b>How the exercise works</b>Each step matches a workshop session. Every answer is a click: nothing to type. Questions are scored on your first answer; you can retry to see all the feedback. The case file on the right updates as information arrives. Facilitator notes sit at the end of each step.</div>
+<div class="memo"><b>How the exercise works</b>Each step matches a workshop session. Each step mixes question types: multiple choice, sequencing and sorting games, calculations, a map game and a timed lightning round. Each is scored on your first attempt; you can retry to see all the feedback. The case file on the right updates as information arrives. Facilitator notes sit at the end of each step.</div>
 <p class="small">Kanaipur, its people and all data are fictional, written for training.</p>
+<div data-g="gSteps"></div>
 <div class="nav"><span></span><button class="btn" data-go="1">Start the investigation</button></div>
 </section>
 
@@ -158,6 +187,7 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <p class="sess">Session 2 · Case definition, case finding and line listing</p>
 <p>A case definition is a standard set of criteria for deciding who counts as a case. It combines <b>clinical criteria</b> with limits of <b>time, place and person</b>. Early on it is broad and sensitive; it is refined as lab results arrive.</p>
 <div data-q="q3a"></div><div data-q="q3b"></div>
+<div data-g="gCD"></div>
 <div class="memo" id="cdbox"><b>Adopted case definitions</b>
 <b style="display:inline">Suspected:</b> any person living in or visiting Kanaipur GP since 1 January with fever (38 °C or more) and cough or breathing difficulty, onset on or after 1 January.<br>
 <b style="display:inline">Probable:</b> a suspected case with an epidemiological link (contact with sick or dead poultry, or with a confirmed case) whose lab result is inconclusive or unavailable.<br>
@@ -177,6 +207,7 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <p>After the search, 10 people meet the suspected case definition. All are suspected cases until lab results arrive.</p>
 <div class="scroll"><table id="ll"></table></div>
 <p class="small">Initials only; full identifiers stay in the confidential register.</p>
+<div data-g="gCFR"></div>
 <details><summary>Facilitator notes</summary><ul class="k"><li>Search actively: registers of PHC, private practitioners and the district hospital, ASHAs and anganwadi workers, house-to-house in all hamlets, not only the one under suspicion.</li><li>Each row is a case, each column a variable: identifiers, person, place, time, clinical, exposures, outcome, lab.</li></ul></details>
 <div class="nav"><button class="btn sec" data-go="3">Back</button><button class="btn" data-go="5">Next step</button></div>
 </section>
@@ -191,6 +222,7 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <h3>Place: sketch map and attack rates</h3>
 <div class="fig" id="map" style="min-height:320px"><svg id="mapSvg" role="img" aria-label="Sketch map of Kanaipur hamlets with cases"></svg></div>
 <p class="small">Schematic, not to scale. Red dots are cases; yellow triangles mark flocks with deaths; the blue oval is the pond and the blue square the bird market.</p>
+<div data-g="gHam"></div>
 <p>Attack rate = cases ÷ population × 100. Work out the two missing rates from the table, then pick your answer.</p>
 <div class="scroll"><table id="ar"></table></div>
 <div data-q="q5c"></div>
@@ -225,6 +257,7 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <table class="tt" id="ttab"></table>
 <div class="res" aria-live="polite"><div class="small">Odds ratio (a × d) ÷ (b × c)</div><div class="big" id="orOut">–</div><div id="ciOut" class="small" style="margin-top:6px">95% CI (Woolf)</div><div id="orMsg" class="verdict"></div></div>
 </div>
+<div data-g="gOR"></div>
 <div data-q="q7b"></div>
 <details><summary>Facilitator notes</summary><ul class="k"><li>OR = ad/bc. Woolf's 95% CI = exp(ln OR ± 1.96 × √(1/a + 1/b + 1/c + 1/d)).</li><li>The very wide interval reflects only 10 cases; the lower limit, still far above 1, is what makes the finding convincing.</li><li>The one unexposed case (K09) lived beside the trader's courtyard where sick birds were kept: environmental exposure without handling.</li></ul></details>
 <div class="nav"><button class="btn sec" data-go="6">Back</button><button class="btn" data-go="8">Next step</button></div>
@@ -250,6 +283,7 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <p class="sess">Session 9 · Outbreak control and response measures</p>
 <p>The agent is avian influenza A(H5N1). Control must act on the animal source, the human cases and their contacts at the same time.</p>
 <div data-q="q9a"></div><div data-q="q9b"></div>
+<div data-g="gCtrl"></div>
 <div class="memo"><b>Response status, 26 January</b>Culling completed in the 1 km zone by Animal Husbandry teams. 86 human contacts listed and followed for 10 days after last exposure; 4 developed fever and tested negative for H5N1. No new cases since K11.</div>
 <details><summary>Facilitator notes</summary><ul class="k"><li>Under India's avian influenza action plan, poultry within 1 km of an infected focus are culled and a 10 km zone is placed under surveillance and movement restriction.</li><li>Human infection with a new influenza subtype is always notifiable to WHO under the International Health Regulations, through the National IHR Focal Point at NCDC.</li><li>Fair, prompt compensation to poultry owners keeps reporting of bird deaths honest.</li></ul></details>
 <div class="nav"><button class="btn sec" data-go="8">Back</button><button class="btn" data-go="10">Next step</button></div>
@@ -259,6 +293,7 @@ ul.k{padding-left:20px}ul.k li{margin:4px 0}
 <h2>Field safety, risk communication and community</h2>
 <p class="sess">Session 10 · Field safety, risk communication and community engagement</p>
 <div data-q="q10a"></div><div data-q="q10b"></div>
+<div data-g="gSprint"></div>
 <details><summary>Facilitator notes</summary><ul class="k"><li>Good risk messages are early, honest about uncertainty, specific about what to do, and repeated through trusted local voices (ASHAs, panchayat members).</li><li>Fear of losing birds without payment drives hidden deaths and unsafe disposal.</li></ul></details>
 <div class="nav"><button class="btn sec" data-go="9">Back</button><button class="btn" data-go="11">Next step</button></div>
 </section>
@@ -448,7 +483,7 @@ let st={cur:0,seen:0,ans:{},score:0,cls:{}};
 try{const v=JSON.parse(localStorage.getItem('kanaipur')||'null');if(v&&v.ans)st=v}catch(e){}
 const save=()=>{try{localStorage.setItem('kanaipur',JSON.stringify(st))}catch(e){}};
 const $=s=>document.querySelector(s);
-const maxScore=Object.keys(Q).length+3;
+const maxScoreF=()=>Object.keys(Q).length+3+Object.keys(G).length;
 
 function renderQ(id){
   const q=Q[id],el=document.querySelector('[data-q="'+id+'"]');
@@ -574,7 +609,7 @@ function showExp(i){
 // file panel
 function updFile(){
   const s=st.seen,L=labDone(),k=L?11:s>=4?10:4,dth=s>=4?2:1;
-  $('#fCases').textContent=k;$('#fDeaths').textContent=dth;$('#fScore').textContent=st.score+'/'+maxScore;
+  $('#fCases').textContent=k;$('#fDeaths').textContent=dth;$('#fScore').textContent=st.score+'/'+maxScoreF();
   $('#fAgent').textContent=L?'Influenza A(H5N1), confirmed by NIV Pune':s>=8?'Influenza A, subtype pending':'Unknown';
   $('#fAgent').style.color=L?'var(--c1)':'inherit';
   $('#fHyp').textContent=s>=7?'Handling sick or dead poultry (OR about 58)':s>=5?'Contact with sick or dead backyard poultry':'Not yet formed';
@@ -591,7 +626,7 @@ function sitrep(){
   'Actions taken: isolation and oseltamivir for cases; 86 contacts on prophylaxis and 10-day follow-up (4 febrile, all negative); culling in 1 km zone and surveillance in 10 km zone by AHD; PPE and prophylaxis for cullers; risk communication through panchayat and ASHAs; IHR notification through NCDC.\n\n'+
   'Recommendations: continue active fever and SARI surveillance in the 10 km zone for at least two incubation periods after the last case; strengthen hospital infection control; ensure prompt compensation to poultry owners; maintain joint human-animal surveillance.';
 }
-function finalScore(){$('#finalScore').textContent=st.score+' / '+maxScore;const p=st.score/maxScore;$('#finalNote').textContent=p>=.85?'Excellent field judgement.':p>=.6?'Sound work; review the steps marked in red.':'Worth a second run: revisit the facilitator notes.'}
+function finalScore(){$('#finalScore').textContent=st.score+' / '+maxScoreF();const p=st.score/maxScoreF();$('#finalNote').textContent=p>=.85?'Excellent field judgement.':p>=.6?'Sound work; review the steps marked in red.':'Worth a second run: revisit the facilitator notes.'}
 
 function go(n,push){
   n=Math.max(0,Math.min(N-1,n));st.cur=n;if(n>st.seen)st.seen=n;save();
@@ -606,9 +641,142 @@ function go(n,push){
   window.scrollTo({top:n?document.querySelector('.wrap').offsetTop-10:0});
 }
 
+
+const G={
+gSteps:{type:'order',seed:5,t:'Warm-up: put the steps of an outbreak investigation in order.',hint:'Drag the rows, or use the arrows.',items:['Verify the diagnosis and confirm that an outbreak exists','Prepare for field work and assemble the team','Write a working case definition','Find cases and build the line list','Describe the cases by time, place and person','Develop hypotheses','Test hypotheses with an analytical study','Run laboratory and environmental studies','Implement control and prevention measures','Communicate the findings and write the report'],why:'This is the usual teaching order. In the field, steps overlap: control measures start as soon as a likely source is known, and communication runs throughout.'},
+gCD:{type:'sort',seed:3,t:'Build the suspected case definition: sort each element into its part, or leave it out.',bins:['Clinical','Time','Place','Person','Leave out'],items:[['Fever of 38 °C or more',0],['Cough or breathing difficulty',0],['Onset on or after 1 January',1],['Living in or visiting Kanaipur GP',2],['Any age, either sex',3],['Handled sick or dead poultry',4],['Positive for influenza at the reference lab',4]],why:'Poultry contact is the exposure to test, so it stays out. Lab results belong in the confirmed tier, not the suspected one.'},
+gCFR:{type:'num',t:'Two of the 10 cases on the line list have died. What is the case fatality rate?',unit:'%',ans:20,tol:0.1,why:'CFR = deaths ÷ cases × 100 = 2 ÷ 10 × 100 = 20%. Early CFRs are unstable: more mild cases may still be found.'},
+gHam:{type:'hot',svg:'#mapSvg',t:'Click the hamlet with the highest attack rate on the sketch map.',judge:(px,py,W,H)=>{const r=Math.min(W,H)*(W<520?.14:.17);let best=null,bd=1e9;ham.forEach(h=>{const d=Math.hypot(px-h.x*W,py-h.y*H);if(d<bd){bd=d;best=h}});
+  if(bd>r*1.25)return {ok:false,msg:'That is outside the hamlets. Click inside one of the circles.'};
+  return best.n==='Dakshinpara'?{ok:true,msg:'Correct: Dakshinpara, 7 cases in 420 people (1.67%), where the flocks died.'}:{ok:false,msg:best.n+' is not the highest. Compare cases with population: Dakshinpara has 1.67%.'}}},
+gOR:{type:'num',t:'Your turn: calculate the odds ratio for visiting the live bird market. 4 of 10 cases and 9 of 30 controls visited.',hint:'Round to two decimal places.',ans:1.56,tol:0.015,why:'a = 4, b = 10 − 4 = 6, c = 9, d = 30 − 9 = 21. OR = (4 × 21) ÷ (6 × 9) = 84 ÷ 54 = 1.56. The 95% CI (about 0.35 to 6.9) includes 1: no clear association.'},
+gCtrl:{type:'sort',seed:9,t:'Who does what? Sort each measure by the department that leads it, or mark it as not recommended.',bins:['Animal Husbandry','Health department','Not recommended'],items:[['Cull poultry within 1 km of the infected focus',0],['Restrict poultry movement in the 10 km zone',0],['Compensate poultry owners for culled birds',0],['Isolate cases and give oseltamivir',1],['Follow contacts for 10 days after last exposure',1],['Prophylaxis and PPE for culling teams',1],['Mass antibiotics for the village',2],['Close all schools in the district',2]],why:'One Health response: the animal side removes the source, the health side protects people, and both share communication.'},
+gSprint:{type:'sprint',secs:60,pass:6,t:'Lightning round: avian influenza facts.',items:[
+ ['Properly cooked poultry and eggs do not spread H5N1.',true,'Thorough cooking inactivates the virus.'],
+ ['Oseltamivir should be held until the reference lab confirms H5N1.',false,'Start treatment on clinical suspicion.'],
+ ['Human infection with a new influenza subtype must be notified under the IHR.',true,'Always notifiable, through the National IHR Focal Point.'],
+ ['Seasonal influenza vaccine protects against H5N1.',false,'It does not protect against avian subtypes.'],
+ ['Under India’s action plan, poultry within 1 km of the focus are culled.',true,'With a 10 km surveillance zone around it.'],
+ ['Sustained human-to-human spread of H5N1 is common.',false,'Only rare, limited spread among close carers has been seen.'],
+ ['N95 respirators are advised for staff caring for H5N1 patients.',true,'Along with eye protection, gown and gloves.'],
+ ['Villagers should bury dead birds themselves.',false,'Trained teams in PPE dispose of carcasses safely.']]}
+};
+// ---------- mini-games engine (shared by both case studies) ----------
+// relies on: st (with st.g), save(), updFile(), $, G (config)
+st.g=st.g||{};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function award(id,ok,extra){
+  const g=st.g[id];
+  if(!g){st.g[id]={ok,...(extra||{})};if(ok)st.score++}
+  else Object.assign(g,extra||{},{ok:g.ok||ok});
+  save();updFile();
+}
+const shuffle=(a,seed)=>{let s=seed||7;const r=()=>(s=s*16807%2147483647)/2147483647;const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+function head(g,kind){return '<p class="gk">'+kind+'</p><p class="qt">'+g.t+'</p>'+(g.hint?'<p class="small" style="margin:-4px 0 10px">'+g.hint+'</p>':'')}
+
+// ORDER: drag rows or use arrows
+function gOrder(id,el,g){
+  let cur=st.g[id]&&st.g[id].cur||shuffle(g.items.map((_,i)=>i),g.seed);
+  const draw=(checked)=>{
+    el.innerHTML=head(g,'Sequence game')+'<ol class="ord">'+cur.map((ix,pos)=>{const okp=checked?ix===pos:null;
+      return '<li draggable="'+!checked+'" data-pos="'+pos+'" class="'+(okp===true?'gr':okp===false?'gw':'')+'"><span class="grip" aria-hidden="true">⋮⋮</span><span class="ot">'+g.items[ix]+'</span>'+(checked?'':'<span class="mv"><button type="button" class="ib" data-up="'+pos+'" aria-label="Move up">↑</button><button type="button" class="ib" data-dn="'+pos+'" aria-label="Move down">↓</button></span>')+'</li>'}).join('')+'</ol>'+
+      '<div class="row">'+(checked?'<button type="button" class="btn sec" data-again>Try again</button>':'<button type="button" class="btn" data-chk>Check order</button>')+'</div><div class="verdict" aria-live="polite"></div>'+(checked?'<div class="why">'+g.why+'</div>':'');
+    if(checked){const n=cur.filter((ix,p)=>ix===p).length,v=el.querySelector('.verdict');v.textContent=n===cur.length?'Perfect order.':n+' of '+cur.length+' in the right place. Green rows are correct.';v.className='verdict '+(n===cur.length?'r':'w')}
+    let from=null;
+    el.querySelectorAll('li[draggable=true]').forEach(li=>{
+      li.addEventListener('dragstart',e=>{from=+li.dataset.pos;li.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',from)}catch(_){}});
+      li.addEventListener('dragend',()=>li.classList.remove('drag'));
+      li.addEventListener('dragover',e=>{e.preventDefault();li.classList.add('over')});
+      li.addEventListener('dragleave',()=>li.classList.remove('over'));
+      li.addEventListener('drop',e=>{e.preventDefault();const to=+li.dataset.pos;if(from===null||from===to)return;const [m]=cur.splice(from,1);cur.splice(to,0,m);draw(false)});
+    });
+    el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const p=+b.dataset.up;if(p>0){[cur[p-1],cur[p]]=[cur[p],cur[p-1]];draw(false);el.querySelector('[data-up="'+(p-1)+'"]')?.focus()}});
+    el.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const p=+b.dataset.dn;if(p<cur.length-1){[cur[p+1],cur[p]]=[cur[p],cur[p+1]];draw(false);el.querySelector('[data-dn="'+(p+1)+'"]')?.focus()}});
+    const c=el.querySelector('[data-chk]');if(c)c.onclick=()=>{award(id,cur.every((ix,p)=>ix===p),{cur:cur.slice(),checked:1});draw(true)};
+    const a=el.querySelector('[data-again]');if(a)a.onclick=()=>{cur=shuffle(cur,Date.now()%9973+1);if(st.g[id])st.g[id].checked=0;draw(false)};
+  };
+  draw(!!(st.g[id]&&st.g[id].checked));
+}
+
+// SORT: tap a card then a bin, or drag a card onto a bin
+function gSort(id,el,g){
+  let place=st.g[id]&&st.g[id].place||{};let sel=null;
+  const order=shuffle(g.items.map((_,i)=>i),g.seed||11);
+  const draw=(checked)=>{
+    const card=i=>{const it=g.items[i],b=place[i];const res=checked?(b===it[1]?'gr':'gw'):'';return '<button type="button" class="chip '+res+(sel===i?' sel':'')+'" draggable="'+!checked+'" data-ci="'+i+'"'+(checked?' disabled':'')+'>'+it[0]+(checked&&b!==it[1]?'<small>belongs in: '+g.bins[it[1]]+'</small>':'')+'</button>'};
+    el.innerHTML=head(g,'Sorting game')+'<p class="small">Tap a card, then tap a box. On a computer you can also drag.</p><div class="pool" data-bin="-1">'+order.filter(i=>place[i]===undefined).map(card).join('')+(order.some(i=>place[i]===undefined)?'':'<span class="small">All cards placed.</span>')+'</div>'+
+    '<div class="bins">'+g.bins.map((b,bi)=>'<div class="bin" data-bin="'+bi+'" tabindex="0" role="button" aria-label="Place in '+esc(b)+'"><b>'+b+'</b>'+order.filter(i=>place[i]===bi).map(card).join('')+'</div>').join('')+'</div>'+
+    '<div class="row">'+(checked?'<button type="button" class="btn sec" data-again>Try again</button>':'<button type="button" class="btn" data-chk'+(Object.keys(place).length<g.items.length?' disabled':'')+'>Check</button>')+'</div><div class="verdict" aria-live="polite"></div>'+(checked?'<div class="why">'+g.why+'</div>':'');
+    if(checked){const n=g.items.filter((it,i)=>place[i]===it[1]).length,v=el.querySelector('.verdict');v.textContent=n===g.items.length?'All sorted correctly.':n+' of '+g.items.length+' correct. Cards in red show where they belong.';v.className='verdict '+(n===g.items.length?'r':'w');return}
+    el.querySelectorAll('.chip').forEach(c=>{const i=+c.dataset.ci;
+      c.onclick=e=>{e.stopPropagation();const inBin=c.closest('.bin,.pool');if(sel!==null&&sel!==i&&inBin){const bi=+inBin.dataset.bin;if(bi<0)delete place[sel];else place[sel]=bi;sel=null}else sel=sel===i?null:i;draw(false)};
+      c.addEventListener('dragstart',e=>{sel=i;try{e.dataTransfer.setData('text/plain',i)}catch(_){}})});
+    el.querySelectorAll('[data-bin]').forEach(bx=>{const bi=+bx.dataset.bin;
+      const put=()=>{if(sel===null)return;if(bi<0)delete place[sel];else place[sel]=bi;sel=null;draw(false)};
+      bx.addEventListener('click',put);bx.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();put()}});
+      bx.addEventListener('dragover',e=>{e.preventDefault();bx.classList.add('over')});bx.addEventListener('dragleave',()=>bx.classList.remove('over'));
+      bx.addEventListener('drop',e=>{e.preventDefault();put()})});
+    const c=el.querySelector('[data-chk]');if(c)c.onclick=()=>{award(id,g.items.every((it,i)=>place[i]===it[1]),{place:{...place},checked:1});draw(true)};
+  };
+  el.addEventListener('click',e=>{if(e.target.closest('[data-again]')){place={};if(st.g[id])st.g[id].checked=0;draw(false)}});
+  draw(!!(st.g[id]&&st.g[id].checked));
+}
+
+// NUMERIC: type a value
+function gNum(id,el,g){
+  const s=st.g[id];
+  el.innerHTML=head(g,'Calculate')+'<div class="row" style="margin-top:0"><label for="'+id+'in" class="sr">Your answer</label><input type="number" inputmode="decimal" step="any" id="'+id+'in" style="width:9em" placeholder="Your answer"'+(s&&s.v!==undefined?' value="'+esc(s.v)+'"':'')+'><span class="unit">'+(g.unit||'')+'</span><button type="button" class="btn" data-chk>Check</button></div><div class="verdict" aria-live="polite"></div><div class="why" hidden>'+g.why+'</div>';
+  const show=(v)=>{const ok=Math.abs(v-g.ans)<=g.tol;const m=el.querySelector('.verdict');m.textContent=ok?'Correct: '+g.ans+(g.unit?' '+g.unit:'')+'.':'Not quite. '+(v<g.ans?'Too low.':'Too high.')+' Try again or read the working below.';m.className='verdict '+(ok?'r':'w');el.querySelector('.why').hidden=false;return ok};
+  el.querySelector('[data-chk]').onclick=()=>{const v=parseFloat(el.querySelector('input').value);if(isNaN(v)){const m=el.querySelector('.verdict');m.textContent='Enter a number first.';m.className='verdict w';return}award(id,show(v),{v});if(g.after)g.after()};
+  el.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter')el.querySelector('[data-chk]').click()});
+  if(s&&s.v!==undefined)show(s.v);
+}
+
+// HOTSPOT: click on a drawing; g.svg is the svg selector, g.judge(px,py,W,H) returns {ok,msg,mark:[x,y]}
+function gHot(id,el,g){
+  el.innerHTML=head(g,'Map game')+'<div class="verdict" aria-live="polite">'+(st.g[id]&&st.g[id].msg?esc(st.g[id].msg):'Click on the map above.')+'</div>';
+  if(st.g[id]&&st.g[id].msg)el.querySelector('.verdict').className='verdict '+(st.g[id].last?'r':'w');
+  const svg=document.querySelector(g.svg);
+  svg.style.cursor='crosshair';
+  if(svg.dataset.hot)return;svg.dataset.hot=1;
+  svg.addEventListener('click',e=>{if(g.when&&!g.when())return;const r=svg.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+    const res=g.judge(px,py,r.width,r.height);award(id,res.ok,{msg:res.msg,last:res.ok,mark:[px/r.width,py/r.height]});
+    const v=document.querySelector('[data-g="'+id+'"] .verdict');v.textContent=res.msg;v.className='verdict '+(res.ok?'r':'w');
+    let pin=svg.querySelector('.pin');if(!pin){pin=document.createElementNS('http://www.w3.org/2000/svg','g');pin.setAttribute('class','pin');svg.appendChild(pin)}
+    pin.innerHTML='<circle cx="'+px+'" cy="'+py+'" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="'+px+'" cy="'+py+'" r="2.5" fill="var(--ink)"/>';
+  });
+}
+
+// SPRINT: timed true/false
+function gSprint(id,el,g){
+  let i=0,score=0,t=g.secs,timer=null,log=[];
+  const items=g.items;
+  const intro=()=>{const b=st.g[id];el.innerHTML=head(g,'Lightning round')+'<p>'+items.length+' statements, '+g.secs+' seconds. Decide true or false as fast as you can.'+(b&&b.best!==undefined?' Your best: <b>'+b.best+' of '+items.length+'</b>.':'')+'</p><div class="row"><button type="button" class="btn" data-go-sprint>Start</button></div>';
+    el.querySelector('[data-go-sprint]').onclick=start};
+  const start=()=>{i=0;score=0;t=g.secs;log=[];timer=setInterval(()=>{t--;const c=el.querySelector('.clock');if(c)c.textContent=t+' s';if(c&&t<=10)c.classList.add('low');if(t<=0)end()},1000);card()};
+  const card=()=>{if(i>=items.length)return end();const it=items[i];
+    el.innerHTML='<div class="spr"><div class="sprtop"><span>Statement '+(i+1)+' of '+items.length+'</span><span class="clock'+(t<=10?' low':'')+'">'+t+' s</span></div><p class="sprq">'+it[0]+'</p><div class="row"><button type="button" class="btn tf" data-tf="1">True</button><button type="button" class="btn tf sec" data-tf="0">False</button></div></div>';
+    el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{const ans=b.dataset.tf==='1',ok=ans===it[1];if(ok)score++;log.push([i,ok]);i++;card()});
+    el.querySelector('[data-tf]').focus({preventScroll:true});
+  };
+  const end=()=>{clearInterval(timer);timer=null;
+    const prev=st.g[id];const best=Math.max(score,prev&&prev.best||0);
+    award(id,score>=g.pass,{best});
+    el.innerHTML=head(g,'Lightning round')+'<div class="res"><div class="big">'+score+' / '+items.length+'</div><div class="small">'+(score>=g.pass?'Passed (needed '+g.pass+').':'Needed '+g.pass+' to pass. Have another go.')+'</div></div>'+
+      '<ul class="k" style="margin-top:12px">'+items.map((it,k)=>{const L=log.find(x=>x[0]===k);return '<li><b class="'+(L?(L[1]?'okc':'badc'):'')+'">'+(L?(L[1]?'✓ ':'✗ '):'– ')+(it[1]?'True':'False')+':</b> '+it[0]+' <span class="small">'+it[2]+'</span></li>'}).join('')+'</ul><div class="row"><button type="button" class="btn sec" data-go-sprint>Play again</button></div>';
+    el.querySelector('[data-go-sprint]').onclick=start;
+  };
+  intro();
+}
+
+function renderGames(){
+  Object.entries(G).forEach(([id,g])=>{const el=document.querySelector('[data-g="'+id+'"]');if(!el)return;el.className='q game';
+    ({order:gOrder,sort:gSort,num:gNum,hot:gHot,sprint:gSprint})[g.type](id,el,g)});
+}
+
 $('#route').innerHTML=steps.map((s,i)=>'<button type="button" data-go="'+i+'"><span class="dot">'+(i||'i')+'</span><span class="lab">'+s+'</span></button>').join('');
 Object.keys(Q).forEach(renderQ);
-renderCls();renderAR();renderPers();renderCC();renderLL();showExp(0);
+renderCls();renderAR();renderPers();renderCC();renderLL();showExp(0);renderGames();
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
   const s=e.target.closest('[data-sub]');if(s){submitQ(s.dataset.sub);if(s.dataset.sub==='q5c')renderAR();if(s.dataset.sub==='q8b'){$('#revealBox').hidden=false;st.seen=Math.max(st.seen,8);renderLL();updFile()}return}
@@ -618,7 +786,7 @@ document.addEventListener('click',e=>{
 });
 $('#sitrep').addEventListener('input',()=>{$('#sitrep').dataset.ed=1});
 $('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#sitrep').innerText);$('#copyMsg').textContent='Copied.'}catch(e){$('#copyMsg').textContent='Copy blocked here; select the text and copy it.'}});
-$('#resetBtn').addEventListener('click',()=>{st={cur:0,seen:0,ans:{},score:0,cls:{}};save();Object.keys(Q).forEach(renderQ);renderCls();renderAR();showExp(0);delete $('#sitrep').dataset.ed;go(0)});
+$('#resetBtn').addEventListener('click',()=>{try{localStorage.removeItem('kanaipur')}catch(e){}history.replaceState(null,'','#step-0');location.reload()});
 const fromHash=()=>{const m=/^#step-(\d+)$/.exec(location.hash);return m?+m[1]:null};
 window.addEventListener('hashchange',()=>{const h=fromHash();if(h!==null&&h!==st.cur)go(h,false)});
 const h0=fromHash();go(h0!==null?h0:st.cur,false);

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ward 14 Cluster Case Study | Rivu Basu</title>
+<meta name="description" content="Interactive case study on finding a spatial cluster in a gastrointestinal outbreak: spot maps, attack rates, scan windows and distance gradients.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and clinical, a field exercise for health officers
+   IDEA a district epidemiologist's case file and ward map, in the tradition of Snow's Broad Street map
+   PICTURE the ward map with households, taps, drain and cases, reused for spot map, rates, scan window and exceptions
+   COLOUR white ground, deep teal band (water), case red, warning-tape yellow for highlights
+   TYPE Public Sans 800 titles + Public Sans text
+   LAYOUT teal band with title and step route; step content left with maps, sticky case file right; phone stacks */
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16191d,#eceff2);--mute:light-dark(#5b636c,#a3abb4);--line:light-dark(#dfe3e7,#2c3136);--panel:light-dark(#f5f6f7,#1b1e21);--red:light-dark(#0d5c63,#0a474d);--redi:#fff;--tape:#ffd84a;--ok:light-dark(#1d6b3a,#6fd49a);--bad:light-dark(#a3261c,#ff8a7a);--c1:light-dark(#9e1b1f,#ff6b63);--c2:light-dark(#d9822b,#f0a850);--c3:light-dark(#5b636c,#9aa3ad);--c4:light-dark(#1f5f8b,#6fb3e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.top{background:var(--red);color:var(--redi);padding-bottom:18px}
+.top .in{max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;font-weight:800}
+.lede{max-width:62ch;margin:0 0 20px;font-size:17px;opacity:.95}
+.route{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 10px}
+.route button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 10px 0 0;min-height:44px;text-align:left;width:112px;position:relative}
+.route button::after{content:"";position:absolute;left:30px;right:0;top:15px;height:2px;background:rgba(255,255,255,.35)}
+.route button:last-child::after{display:none}
+.route .dot{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--red);position:relative;z-index:1}
+.route .lab{font-size:13px;line-height:1.25;opacity:.85}
+.route button.done .dot{background:#fff;color:var(--red);border-color:#fff}
+.route button.cur .dot{background:var(--tape);color:#16191d;border-color:var(--tape)}
+.route button.cur .lab{opacity:1;font-weight:700}
+.route button:focus-visible{outline:3px solid var(--tape);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,3vw,44px);padding-top:28px}
+main section{display:none}main section.on{display:block}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sess{color:var(--mute);font-size:14px;margin:0 0 16px}
+h3{font-size:18px;margin:26px 0 8px}
+p{max-width:70ch}
+.memo{border-left:4px solid var(--red);background:var(--panel);padding:14px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.memo>b:first-child{display:block;margin-bottom:4px}
+.find{background:var(--tape);color:#16191d;padding:1px 6px;border-radius:3px;font-weight:600}
+.q{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0;background:var(--bg)}
+.q .qt{font-weight:700;margin:0 0 10px}
+.q .tag{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover{background:var(--panel)}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--red)}
+.opt.r{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opt.w{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb[hidden],.why[hidden]{display:none}
+.fb{display:block;font-size:14px;margin-top:3px;color:var(--mute)}
+.opt.r .fb{color:var(--ok)}.opt.w .fb{color:var(--bad)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--c4);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sec[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tt td{font-size:20px;font-weight:700;min-width:64px;background:var(--panel);border-radius:6px;font-variant-numeric:tabular-nums}
+.tt td small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.verdict{font-weight:700;margin-top:10px}
+.verdict.r{color:var(--ok)}.verdict.w{color:var(--bad)}
+.why{margin-top:8px;font-size:15px;border-top:1px dashed var(--line);padding-top:8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:34px 0 10px;border-top:1px solid var(--line);padding-top:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--panel)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.p-s{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.p-c{background:var(--c1);color:#fff}.p-p{background:var(--c2);color:#16191d}
+.fig{position:relative;min-height:300px;margin:10px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Public Sans",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tt{border-collapse:separate;border-spacing:4px;width:auto}
+.tt td,.tt th{border:0;text-align:center;padding:4px}
+.tt input{width:70px}
+input[type=number],select{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.big{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.res{background:var(--panel);border-radius:10px;padding:16px}
+aside{position:sticky;top:16px;align-self:start}
+.file{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.file h4{margin:0;background:var(--ink);color:var(--bg);padding:10px 14px;font-size:15px}
+.file .b{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stats div{background:var(--panel);border-radius:8px;padding:8px 10px}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.kv{font-size:14px;margin:6px 0}.kv span{color:var(--mute);display:block;font-size:13px}
+.agent{font-weight:700}
+.reveal{background:var(--red);color:#fff;border-radius:12px;padding:20px 22px;margin:18px 0}
+.reveal .big{color:var(--tape)}
+details{margin:22px 0;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+pre{white-space:pre-wrap;background:var(--panel);padding:14px;border-radius:8px;font-size:14px;overflow-x:auto}
+.small{font-size:13px;color:var(--mute)}
+ul.k{padding-left:20px}ul.k li{margin:4px 0}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.calc{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stats b{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){main section.on{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+
+.back{display:inline-block;color:#fff;font-size:15px;font-weight:600;margin:0 0 14px;text-decoration:underline;text-underline-offset:3px}
+.back:focus-visible{outline:3px solid var(--tape);outline-offset:3px}
+.btn.sec[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mapfig{position:relative;aspect-ratio:4/3;margin:12px 0}
+.mapfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scanwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+@media(max-width:760px){.scanwrap{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em 8em;gap:10px;align-items:center;font-size:14px}
+.bt{height:22px;background:var(--panel);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:var(--c1)}
+.bv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.bn{color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}.bn{display:none}}
+.game{border-color:color-mix(in srgb,var(--red) 45%,var(--line));border-width:1.5px}
+.gk{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--red)}
+:root[data-theme=dark] .gk{color:var(--tape)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .gk{color:var(--tape)}}
+.ord{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;counter-reset:o}
+.ord li{counter-increment:o;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);min-height:48px}
+.ord li::before{content:counter(o);font-weight:800;width:1.6em;text-align:center;color:var(--mute)}
+.ord li[draggable=true]{cursor:grab}.ord li.drag{opacity:.4}.ord li.over{border-color:var(--c4);background:var(--panel)}
+.ord .ot{flex:1}.grip{color:var(--mute);letter-spacing:-2px}
+.mv{display:flex;gap:4px}.ib{width:40px;height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.ib:focus-visible{outline:3px solid var(--c4)}
+.gr{background:color-mix(in srgb,var(--ok) 14%,var(--bg))!important;border-color:var(--ok)!important}
+.gw{background:color-mix(in srgb,var(--bad) 12%,var(--bg))!important;border-color:var(--bad)!important}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1.5px dashed var(--line);border-radius:10px;min-height:58px;margin:8px 0}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bin{border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:110px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:var(--panel)}
+.bin>b{font-size:14px}.bin.over,.bin:focus-visible{outline:3px solid var(--c4)}
+.chip{font:inherit;font-size:14px;text-align:left;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;cursor:pointer;min-height:40px}
+.chip.sel{border-color:var(--c4);box-shadow:0 0 0 3px color-mix(in srgb,var(--c4) 35%,transparent)}
+.chip small{display:block;font-size:12px;color:var(--bad);margin-top:2px}
+.chip:disabled{cursor:default;color:var(--ink)}
+.unit{color:var(--mute)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.spr{text-align:center;padding:8px 0}.sprtop{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.clock{font-weight:800;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}.clock.low{color:var(--bad)}
+.sprq{font-size:20px;font-weight:700;max-width:none;margin:22px auto;min-height:3.2em;text-wrap:balance}
+.spr .row{justify-content:center}.btn.tf{min-width:130px;font-size:18px}
+.okc{color:var(--ok)}.badc{color:var(--bad)}
+.chal{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="in">
+<a class="back" href="https://rivubasu.com/games-2/">&larr; All learning games</a>
+<h1>Acute watery diarrhoea in Ward 14: find the cluster</h1>
+<p class="lede">Interactive case study on spatial analysis in a gastrointestinal outbreak. You are the District Epidemiologist. Map the cases, add denominators, hunt for the cluster and track the source, through questions, map games, sorting games, calculations and a lightning round.</p>
+<nav class="route" id="route" aria-label="Investigation steps"></nav>
+</div>
+</header>
+
+<div class="band wrap" style="padding-top:28px">
+<main id="main">
+
+<section id="s0">
+<h2>Briefing</h2>
+<p class="sess">Read before you start</p>
+<p>Ward 14 of Haripur Municipality is a mixed neighbourhood of about 4,700 people in five blocks. Piped municipal water reaches three public standposts (Taps 1, 2 and 3) for two hours each morning. Shanti Colony, a gated block, has its own borewell. An open storm drain runs east to west across the ward.</p>
+<p>It is <b class="nw">6 July</b>, the second week of the monsoon. The source of the illness is not known.</p>
+<div class="memo"><b>What this case study practises</b>Spot maps and their limits, attack rates by area, the denominator problem, how administrative boundaries can hide a cluster, a scan-window test for clusters, distance gradients, and cases that do not fit the pattern.</div>
+<p class="small">Haripur, Ward 14, its people and all data are fictional, written for training.</p>
+<div class="nav"><span></span><button class="btn" data-go="1">Start the investigation</button></div>
+</section>
+
+<section id="s1">
+<h2>Detect the signal</h2>
+<p class="sess">Detection and verification</p>
+<div class="memo"><b>IHIP S-form trend, 6 July</b>The Urban PHC serving Ward 14 has reported 22 cases of acute diarrhoeal disease in the last two days. Its usual July count is 2 to 3 a week. Three patients were admitted with severe dehydration; a cholera rapid test on a stool sample is positive.</div>
+<div data-q="q1a"></div><div data-q="q1b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>A rapid test is a screening result: send rectal swabs or stool in Cary-Blair medium for culture to confirm <i>Vibrio cholerae</i>.</li><li>A spatial cluster is defined against expectation, which depends on how many people live in the area. A crowded block will always have more cases.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="0">Back</button><button class="btn" data-go="2">Next step</button></div>
+</section>
+
+<section id="s2">
+<h2>Case definition and location data</h2>
+<p class="sess">Case definition, case finding and line listing</p>
+<div data-q="q2a"></div><div data-q="q2b"></div>
+<div data-g="gFlow"></div>
+<div class="memo"><b>Case finding, 6–9 July</b>ASHAs and ANMs go house to house in all five blocks with a short form. Each case's household is marked by GPS on a phone. By 14 July the line list holds <b>123 cases</b> and <b>1 death</b> (a 68-year-old woman from Block B), with a census count of every household in the ward.</div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>A map is only as good as its locations. Record where people are exposed (water source, school, workplace, meals out), not only where they sleep.</li><li>The household census gives the denominator for every rate that follows.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="1">Back</button><button class="btn" data-go="3">Next step</button></div>
+</section>
+
+<section id="s3">
+<h2>Time: the epidemic curve</h2>
+<p class="sess">Descriptive epidemiology</p>
+<div class="legend"><span><i style="background:var(--c1)"></i>Cases by date of onset</span><span><i style="background:var(--c4)"></i>Tap 2 closed, 8 July</span></div>
+<div class="fig" id="curve" style="min-height:260px"><svg id="curveSvg" role="img" aria-label="Epidemic curve by date of onset, July"></svg></div>
+<div data-q="q3a"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Cholera's incubation period is a few hours to 5 days, usually 2 to 3. A curve spread over more than a week points to a continuing common source rather than a single meal.</li><li>The question on whether closing the tap ended the outbreak comes back at the control step.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="2">Back</button><button class="btn" data-go="4">Next step</button></div>
+</section>
+
+<section id="s4">
+<h2>Place: the spot map</h2>
+<p class="sess">Mapping cases</p>
+<p>Each red dot is a case at its home. Switch layers on and off to see what lies beneath the dots.</p>
+<div class="row" id="lay4" role="group" aria-label="Map layers"></div>
+<div class="mapfig" id="m4"><svg role="img" aria-label="Spot map of Ward 14"></svg></div>
+<div class="legend" id="leg4"></div>
+<div data-g="gSource"></div>
+<div data-q="q4a"></div><div data-q="q4b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>A spot map shows where cases are, not where risk is. Dense housing produces dense dots.</li><li>Always ask what the map would look like if risk were equal everywhere: dots would simply follow the population.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="3">Back</button><button class="btn" data-go="5">Next step</button></div>
+</section>
+
+<section id="s5">
+<h2>Add the denominators</h2>
+<p class="sess">Attack rates by area</p>
+<div class="row" role="group" aria-label="Map shows"><button type="button" class="btn sec" data-m5="count" aria-pressed="false">Case counts</button><button type="button" class="btn sec" data-m5="rate" aria-pressed="true">Attack rate per 1,000</button></div>
+<div class="mapfig" id="m5"><svg role="img" aria-label="Map of attack rates by block"></svg></div>
+<div class="scroll"><table id="blk"></table></div>
+<div data-g="gRateE"></div>
+<div data-q="q5a"></div><div data-q="q5b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Block D has the most cases only because it has half the ward's people. Its rate is below the ward average.</li><li>The real excess straddles the boundary of Blocks B and E, so each block's rate is diluted by unaffected households. This is the modifiable areal unit problem: results depend on how you draw the areas.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="4">Back</button><button class="btn" data-go="6">Next step</button></div>
+</section>
+
+<section id="s6">
+<h2>Scan for a cluster</h2>
+<p class="sess">Spatial cluster detection</p>
+<p>Ignore the block boundaries. Place a circular window over the map, count the cases inside, and compare with the number expected if the ward's overall rate (26.0 per 1,000) applied there. Try every centre and radius.</p>
+<div class="row" id="scC" role="group" aria-label="Window centre"></div>
+<div class="row" id="scR" role="group" aria-label="Window radius"></div>
+<div class="scanwrap">
+<div class="mapfig" id="m6"><svg role="img" aria-label="Map with scan window"></svg></div>
+<div class="res" aria-live="polite" id="scOut"></div>
+</div>
+<div class="q game" id="chalBox"><p class="gk">Cluster hunt</p><p class="qt">Challenge: set the radius to 100 m, then click anywhere on the map to place your own window. Find a spot where cases are at least 4 times expected.</p><div class="chal"><span id="chalMsg" class="verdict">Not found yet.</span><span class="small" id="chalTries"></span></div></div>
+<div data-q="q6a"></div><div data-q="q6b"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Observed ÷ expected is the standardised ratio for the window. Relative risk compares the rate inside the window with the rate outside it.</li><li>This is the idea behind Kulldorff's spatial scan statistic (SaTScan), which moves windows of every size across the map and uses Monte Carlo testing to judge whether the most unusual window could have arisen by chance.</li><li>Windows that overlap the edge of a true cluster (Market, Colony at 150–200 m) pick up part of its excess.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="5">Back</button><button class="btn" data-go="7">Next step</button></div>
+</section>
+
+<section id="s7">
+<h2>Distance gradient and the cases that don't fit</h2>
+<p class="sess">Testing the spatial hypothesis</p>
+<h3>Attack rate by distance from Tap 2</h3>
+<div id="bands"></div>
+<div data-q="q7a"></div>
+<h3>Look at the exceptions</h3>
+<p>The highlighted map shows two things that do not fit a simple "closer is worse" pattern.</p>
+<div class="mapfig" id="m7"><svg role="img" aria-label="Map highlighting Shanti Colony and four distant cases"></svg></div>
+<div class="legend"><span><i style="background:var(--tape)"></i>Shanti Colony (own borewell)</span><span><i style="background:var(--c2)"></i>Four cases far from Tap 2</span><span><i style="background:var(--c4)"></i>Ward school</span></div>
+<div data-q="q7b"></div>
+<div data-g="gColony"></div>
+<div data-q="q7c"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>A falling rate with distance is a spatial dose–response, one of the strongest pieces of descriptive evidence.</li><li>As with John Snow's brewery workers and workhouse in 1854, the people who did not fall ill despite living close to the source, and those who fell ill far from it, are often the most informative.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="6">Back</button><button class="btn" data-go="8">Next step</button></div>
+</section>
+
+<section id="s8">
+<h2>Confirm the source</h2>
+<p class="sess">Analytical, laboratory and environmental investigation</p>
+<p>A case-control study enrols 40 cases and 80 neighbourhood controls. Exposures are asked for the 5 days before onset.</p>
+<div class="scroll"><table id="cc"></table></div>
+<div data-q="q8a"></div>
+<div class="memo"><b>Laboratory and water quality, 9–10 July</b>Rectal swabs: <i>Vibrio cholerae</i> O1, serotype Ogawa, in 6 of 8 cases. Residual free chlorine at Tap 2: <b>0.0 mg/L</b>; at Taps 1 and 3: 0.3 and 0.4 mg/L. H<sub>2</sub>S strip test on Tap 2 water turns black within 24 hours. The Municipal Engineer finds a corroded joint where the supply pipe runs under the storm drain, 15 m from Tap 2.</div>
+<div data-g="gMkt"></div>
+<div data-q="q8b"></div><div data-q="q8c"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Under the Indian drinking water standard (IS 10500), free residual chlorine at the consumer end should be at least 0.2 mg/L.</li><li>Intermittent supply lets pressure drop to zero between supply hours, so a leaking joint under a drain sucks in sewage (back-siphonage).</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="7">Back</button><button class="btn" data-go="9">Next step</button></div>
+</section>
+
+<section id="s9">
+<h2>Control the outbreak</h2>
+<p class="sess">Outbreak control and response</p>
+<div data-q="q9a"></div><div data-q="q9b"></div>
+<div data-g="gCtrl"></div>
+<details><summary>Facilitator notes</summary><ul class="k"><li>Mass antibiotic prophylaxis is not recommended for cholera; it does not stop outbreaks and breeds resistance.</li><li>Like the Broad Street pump handle, closing Tap 2 came after the peak. It still matters: it prevents a second wave from the same source.</li></ul></details>
+<div class="nav"><button class="btn sec" data-go="8">Back</button><button class="btn" data-go="10">Next step</button></div>
+</section>
+
+<section id="s10">
+<h2>Report and recommend</h2>
+<p class="sess">Reporting and interpretation</p>
+<p>Your situation report is drafted from the investigation. Edit it if you wish, then copy it.</p>
+<pre id="sitrep" contenteditable="true" aria-label="Situation report draft"></pre>
+<div class="row"><button class="btn" id="copyBtn">Copy report</button><span id="copyMsg" class="small"></span></div>
+<div data-g="gSprint"></div>
+<h3>Your score</h3>
+<div class="res"><div class="big" id="finalScore">–</div><div class="small" id="finalNote"></div></div>
+<h3>Key lessons</h3>
+<ul class="k">
+<li>A spot map shows where cases are; only rates show where risk is.</li>
+<li>Administrative boundaries can split a cluster and hide it. Scan windows ignore boundaries.</li>
+<li>Compare observed with expected, and treat the single "best" window with caution until tested.</li>
+<li>A distance gradient and the exceptions to it (the borewell colony, the schoolchildren) point to the source more sharply than the dots alone.</li>
+<li>Confirm with a case-control study, culture and water testing, then fix the pipe and keep chlorinating.</li>
+</ul>
+<div class="nav"><button class="btn sec" data-go="9">Back</button><button class="btn sec" id="resetBtn">Start again</button></div>
+</section>
+
+</main>
+
+<aside>
+<div class="file">
+<h4>Case file · Ward 14 diarrhoea</h4>
+<div class="b">
+<div class="stats"><div><b id="fCases">22</b><span>cases</span></div><div><b id="fDeaths">0</b><span>deaths</span></div><div><b id="fScore">0</b><span>score</span></div></div>
+<div class="kv"><span>Agent</span><span id="fAgent" style="color:inherit;font-size:15px;font-weight:700">Cholera rapid test positive</span></div>
+<div class="kv"><span>Suspected cluster</span><span id="fHyp" style="color:inherit;font-size:14px">Not yet located</span></div>
+<div class="kv"><span>Latest update</span><span id="fNote" style="color:inherit;font-size:14px"></span></div>
+</div>
+</div>
+</aside>
+</div>
+
+<script>
+const DATA=[[24,35,3,"A","T1",[],0],[34,57,3,"A","T1",[],0],[27,86,3,"A","T1",[],0],[27,103,4,"A","T1",[],0],[36,140,3,"A","T1",[6],0],[36,158,3,"A","T1",[],0],[36,191,5,"A","T1",[],0],[26,207,6,"A","T1",[],0],[31,238,6,"A","T1",[],0],[25,264,6,"A","T1",[],0],[32,315,3,"E","T1",[],0],[28,315,4,"E","T1",[],0],[26,343,4,"E","T1",[],0],[24,347,3,"E","T1",[],0],[29,370,6,"E","T1",[],0],[33,390,5,"E","T1",[],0],[27,418,5,"E","T1",[],0],[33,440,5,"E","T1",[],0],[35,435,6,"E","T1",[],0],[24,476,4,"E","T1",[],0],[25,502,3,"E","T1",[],0],[25,521,6,"E","T1",[],0],[33,548,7,"E","T1",[],0],[32,581,4,"E","T1",[],0],[53,34,6,"A","T1",[],0],[62,62,5,"A","T1",[],0],[59,81,3,"A","T1",[],0],[54,105,6,"A","T1",[],0],[57,128,3,"A","T1",[],0],[52,163,7,"A","T1",[],0],[54,183,3,"A","T1",[],0],[60,217,5,"A","T1",[],0],[52,239,6,"A","T1",[],0],[60,295,5,"A","T1",[],0],[61,316,7,"E","T1",[],0],[58,342,5,"E","T1",[],0],[52,365,7,"E","T1",[],0],[52,394,6,"E","T1",[],0],[60,416,5,"E","T1",[],0],[64,414,4,"E","T1",[],0],[50,444,3,"E","T1",[],0],[59,472,3,"E","T1",[],0],[61,494,7,"E","T1",[],0],[60,497,3,"E","T1",[],0],[62,520,7,"E","T1",[],0],[57,552,6,"E","T1",[],0],[50,569,5,"E","T1",[],0],[81,33,5,"A","T1",[],0],[86,53,3,"A","T1",[],0],[76,87,5,"A","T1",[],0],[83,102,6,"A","T1",[],0],[85,136,3,"A","T1",[],0],[76,156,5,"A","T1",[],0],[79,185,3,"A","T1",[],0],[85,215,4,"A","T1",[],0],[82,242,6,"A","T1",[],0],[88,258,5,"A","T1",[],0],[81,294,7,"A","T1",[],0],[77,316,5,"E","T1",[],0],[84,347,6,"E","T1",[],0],[76,363,4,"E","T1",[],0],[84,392,7,"E","T1",[],0],[83,415,4,"E","T1",[],0],[85,452,3,"E","T1",[],0],[84,471,7,"E","T1",[],0],[87,498,4,"E","T1",[],0],[82,521,3,"E","T1",[],0],[86,552,4,"E","T1",[],0],[88,572,3,"E","T1",[],0],[109,34,7,"A","T1",[],0],[101,55,4,"A","T1",[],0],[107,89,6,"A","T1",[],0],[108,110,7,"A","T1",[],0],[112,136,5,"A","T1",[],0],[102,165,7,"A","T1",[],0],[112,191,4,"A","T1",[],0],[106,206,7,"A","T1",[],0],[110,232,3,"A","T1",[],0],[108,259,5,"A","T1",[],0],[102,314,4,"E","T1",[],0],[107,336,5,"E","T1",[],0],[103,364,7,"E","T1",[],0],[114,393,7,"E","T1",[],0],[111,426,4,"E","T1",[],0],[114,445,3,"E","T1",[],0],[111,467,7,"E","T1",[],0],[104,492,4,"E","T1",[],0],[112,526,4,"E","T2",[],0],[113,556,4,"E","T2",[],0],[105,573,7,"E","T2",[],0],[136,34,4,"A","T1",[],0],[140,58,4,"A","T1",[],0],[140,88,5,"A","T1",[],0],[135,112,3,"A","T1",[],0],[140,130,6,"A","T1",[],0],[132,160,7,"A","T1",[],0],[130,187,7,"A","T1",[],0],[140,205,6,"A","T1",[],0],[139,234,3,"A","T1",[],0],[140,296,5,"A","T1",[],0],[137,322,6,"E","T1",[],0],[129,345,3,"E","T1",[],0],[138,366,6,"E","T1",[],0],[131,390,7,"E","T1",[],0],[135,422,5,"E","T1",[],0],[137,452,5,"E","T1",[],0],[136,465,5,"E","T1",[],0],[134,502,4,"E","T2",[],0],[140,522,4,"E","T2",[],0],[131,550,3,"E","T2",[],0],[140,572,5,"E","T2",[],0],[155,26,5,"A","T1",[],0],[154,54,3,"A","T1",[],0],[158,82,7,"A","T1",[],0],[155,109,3,"A","T1",[],0],[165,130,6,"A","T1",[],0],[156,155,4,"A","T1",[],0],[160,189,5,"A","T1",[],0],[153,210,6,"A","T1",[],0],[161,241,4,"A","T1",[],0],[155,293,6,"A","T1",[],0],[163,320,3,"E","T1",[],0],[160,325,5,"E","T1",[],0],[163,338,7,"E","T1",[],0],[163,362,5,"E","T1",[],0],[153,393,5,"E","T1",[],0],[164,426,5,"E","T2",[],0],[158,450,3,"E","T2",[],0],[160,465,6,"E","T2",[],0],[157,503,7,"E","T2",[8],0],[165,526,6,"E","T2",[],0],[160,552,5,"E","T2",[],0],[163,578,4,"E","T2",[],0],[183,29,5,"A","T1",[],0],[182,56,6,"A","T1",[],0],[189,75,7,"A","T1",[],0],[185,111,4,"A","T1",[13],0],[188,141,5,"A","T1",[],0],[184,167,4,"A","T1",[],0],[185,180,6,"A","T1",[],0],[188,213,3,"A","T1",[],0],[185,233,5,"A","T1",[],0],[186,286,7,"A","T1",[],0],[193,314,5,"E","T1",[9],0],[183,339,6,"E","T1",[],0],[181,369,4,"E","T1",[],0],[182,391,6,"E","T2",[],0],[181,415,6,"E","T2",[],0],[191,450,7,"E","T2",[],0],[184,466,7,"E","T2",[],0],[181,505,5,"E","T2",[],0],[184,517,4,"E","T2",[],0],[181,556,6,"E","T2",[],0],[182,577,4,"E","T2",[],0],[213,28,4,"A","T1",[],0],[206,55,5,"A","T1",[],0],[206,88,6,"A","T1",[],0],[212,103,5,"A","T1",[],0],[207,133,6,"A","T1",[],0],[213,158,4,"A","T1",[],0],[211,182,3,"A","T1",[],0],[212,205,4,"A","T1",[],0],[208,238,4,"A","T1",[],0],[208,294,3,"A","T1",[],0],[218,310,3,"E","T2",[],0],[209,341,3,"E","T2",[6],0],[212,361,5,"E","T2",[],0],[211,396,7,"E","T2",[],0],[214,424,7,"E","T2",[],0],[212,446,3,"E","T2",[],0],[212,465,4,"E","T2",[],0],[218,505,4,"E","T2",[],0],[211,522,5,"E","T2",[],0],[211,556,5,"E","T2",[],0],[215,582,4,"E","T2",[],0],[234,35,7,"A","T1",[],0],[239,62,7,"A","T1",[],0],[242,84,4,"A","T1",[],0],[244,114,6,"A","T1",[],0],[242,140,7,"A","T1",[],0],[244,160,3,"A","T1",[],0],[239,181,3,"A","T1",[],0],[234,206,7,"A","T1",[],0],[243,245,3,"A","T1",[],0],[241,283,5,"A","T2",[3],0],[236,321,3,"E","T2",[],0],[238,347,4,"E","T2",[],0],[243,373,7,"E","T2",[4,5],0],[235,396,7,"E","T2",[],0],[231,477,7,"E","T2",[4],0],[240,493,3,"E","T2",[6],0],[239,529,7,"E","T2",[],0],[239,552,6,"E","T2",[2],0],[236,574,7,"E","T2",[],0],[269,35,7,"A","T1",[],0],[260,56,7,"A","T1",[],0],[268,78,3,"A","T1",[],0],[262,105,5,"A","T1",[],0],[266,128,7,"A","T1",[],0],[263,158,4,"A","T1",[],0],[266,192,6,"A","T1",[],0],[265,212,7,"A","T2",[5,5],0],[261,241,7,"A","T2",[],0],[270,292,4,"A","T2",[3],0],[258,323,6,"E","T2",[],0],[264,338,3,"E","T2",[],0],[267,367,4,"E","T2",[],0],[267,369,4,"E","T2",[3],0],[257,398,4,"E","T2",[],0],[263,422,5,"E","T2",[],0],[266,471,4,"E","T2",[],0],[263,499,4,"E","T2",[6],0],[269,521,6,"E","T2",[4],0],[268,552,6,"E","T2",[],0],[258,573,6,"E","T2",[],0],[289,29,5,"A","T1",[],0],[295,62,3,"A","T1",[],0],[295,84,7,"A","T1",[],0],[284,106,7,"A","T1",[],0],[293,136,6,"A","T1",[],0],[293,162,5,"A","T2",[],0],[297,187,3,"A","T2",[],0],[295,205,6,"A","T2",[],0],[293,236,4,"A","T2",[],0],[293,295,4,"A","T2",[],0],[296,314,7,"E","T2",[6,5,3],0],[292,345,6,"E","T2",[],0],[290,371,5,"E","T2",[],0],[294,391,7,"E","T2",[],0],[293,418,3,"E","T2",[],0],[286,449,4,"E","T2",[],0],[294,469,5,"E","T2",[8],0],[294,465,7,"E","T2",[],0],[287,499,3,"E","T2",[],0],[296,529,5,"E","T2",[8,3],0],[287,556,5,"E","T2",[2],0],[293,577,4,"E","T2",[],0],[293,580,6,"E","T2",[],0],[311,27,6,"B","T1",[],0],[322,52,7,"B","T1",[],0],[320,75,6,"B","T1",[],0],[323,107,7,"B","T2",[],0],[315,127,3,"B","T2",[],0],[323,162,6,"B","T2",[7],0],[311,184,3,"B","T2",[],0],[310,219,5,"B","T2",[],0],[315,239,7,"B","T2",[4,8,5],0],[311,285,3,"B","T2",[5],0],[319,311,3,"E","T2",[],0],[317,348,3,"E","T2",[],0],[321,369,7,"E","T2",[3,4],0],[320,370,4,"E","T2",[],0],[317,400,6,"E","T2",[],0],[322,425,4,"E","T2",[7],0],[319,446,6,"E","T2",[2],0],[312,465,5,"E","T2",[],0],[311,505,5,"E","T2",[],0],[321,522,3,"E","T2",[],0],[314,552,7,"E","T2",[],0],[321,573,4,"E","T3",[],0],[344,32,6,"B","T1",[],0],[338,51,6,"B","T1",[],0],[339,80,3,"B","T2",[],0],[337,103,3,"B","T2",[],0],[345,140,7,"B","T2",[],0],[346,157,6,"B","T2",[],0],[341,184,7,"B","T2",[],0],[344,215,6,"B","T2",[],0],[347,242,7,"B","T2",[3],0],[347,285,7,"B","T2",[3,5],0],[348,366,3,"E","T2",[],0],[336,400,4,"E","T2",[],0],[344,416,3,"E","T2",[4],0],[338,448,6,"E","T2",[5],0],[338,477,4,"E","T2",[],0],[338,504,4,"E","T2",[],0],[342,527,4,"E","T2",[],0],[338,551,5,"E","T3",[],0],[343,569,5,"E","T3",[],0],[369,30,5,"B","T2",[],0],[370,58,5,"B","T2",[],0],[361,82,3,"B","T2",[],0],[367,115,6,"B","T2",[],0],[372,139,4,"B","T2",[],0],[372,165,5,"B","T2",[],0],[373,185,3,"B","T2",[],0],[375,217,4,"B","T2",[3],0],[373,243,5,"B","T2",[],0],[365,297,4,"B","T2",[],0],[371,319,7,"E","T2",[5],0],[364,345,6,"E","T2",[3,6],0],[363,368,7,"E","T2",[],0],[370,399,6,"E","T2",[],0],[374,421,4,"E","T2",[],0],[368,449,5,"E","T2",[],0],[372,476,4,"E","T2",[],0],[371,500,6,"E","T2",[],0],[372,531,7,"E","T3",[],0],[370,548,3,"E","T3",[],0],[366,575,3,"E","T3",[],0],[392,37,3,"B","T2",[],0],[397,54,4,"B","T2",[],0],[395,82,3,"B","T2",[],0],[394,113,5,"B","T2",[],0],[397,138,6,"B","T2",[4,5],0],[400,156,5,"B","T2",[7],0],[388,185,3,"B","T2",[],0],[401,209,4,"B","T2",[],0],[398,237,6,"B","T2",[2,4,5],0],[391,292,5,"B","T2",[],0],[393,322,3,"E","T2",[],0],[399,339,4,"E","T2",[],0],[401,337,6,"E","T2",[6],0],[390,365,7,"E","T2",[8,4],0],[388,366,6,"E","T2",[],0],[400,394,3,"E","T2",[],0],[397,421,4,"E","T2",[4],0],[398,449,7,"E","T2",[],0],[397,466,6,"E","T2",[],0],[396,462,6,"E","T2",[],0],[390,496,5,"E","T3",[],0],[394,524,4,"E","T3",[],0],[388,546,7,"E","T3",[5],0],[399,578,5,"E","T3",[],0],[421,28,3,"B","T2",[],0],[424,63,3,"B","T2",[],0],[417,79,5,"B","T2",[],0],[419,107,4,"B","T2",[],0],[420,131,3,"B","T2",[],0],[417,153,3,"B","T2",[],0],[423,185,6,"B","T2",[],0],[421,208,7,"B","T2",[],0],[420,241,5,"B","T2",[5],0],[417,291,4,"B","T2",[],0],[416,321,4,"E","T2",[],0],[418,341,3,"E","T2",[4],0],[416,362,7,"E","T2",[7],0],[424,392,4,"D","T2",[],0],[427,396,4,"D","T2",[6],0],[423,394,7,"D","T2",[],0],[414,427,3,"E","T2",[],0],[415,445,7,"E","T2",[],0],[413,478,6,"E","T3",[7],0],[413,482,7,"E","T3",[],0],[425,503,5,"D","T3",[],0],[422,502,5,"D","T3",[],0],[424,510,5,"D","T3",[],0],[423,528,4,"D","T3",[4],1],[420,527,7,"D","T3",[],0],[423,530,3,"D","T3",[],0],[419,547,3,"E","T3",[],0],[425,580,7,"D","T3",[],0],[421,579,6,"D","T3",[],0],[418,578,3,"D","T3",[],0],[444,33,5,"B","T2",[],0],[449,52,5,"B","T2",[2],0],[452,84,3,"B","T2",[],0],[441,110,4,"B","T2",[3],0],[442,189,5,"C","BW",[],0],[440,215,7,"C","BW",[],0],[448,296,7,"B","T2",[3,4],0],[451,310,6,"D","T2",[5],0],[451,311,7,"D","T2",[3],0],[448,305,5,"D","T2",[],0],[449,343,7,"D","T2",[],0],[452,344,7,"D","T2",[7],0],[445,338,3,"D","T2",[],0],[445,369,7,"D","T2",[],0],[444,373,5,"D","T2",[9],0],[446,372,7,"D","T2",[6,4,3],0],[444,391,4,"D","T2",[],0],[442,388,7,"D","T2",[6],0],[445,382,3,"D","T2",[],0],[452,425,3,"D","T3",[],0],[455,426,6,"D","T3",[9],0],[460,427,6,"D","T3",[],0],[448,446,4,"D","T3",[],0],[444,442,7,"D","T3",[],0],[449,437,7,"D","T3",[],0],[451,470,5,"D","T3",[],0],[449,468,4,"D","T3",[],0],[453,479,4,"D","T3",[],0],[451,498,6,"D","T3",[],0],[455,493,3,"D","T3",[1],0],[452,505,6,"D","T3",[],0],[448,523,6,"D","T3",[],0],[447,523,3,"D","T3",[],0],[445,518,5,"D","T3",[],0],[443,545,5,"D","T3",[],0],[447,541,6,"D","T3",[],0],[452,545,5,"D","T3",[],0],[440,570,4,"D","T3",[],0],[441,573,4,"D","T3",[],0],[438,577,5,"D","T3",[],0],[472,27,3,"B","T2",[],0],[479,53,7,"B","T2",[],0],[478,87,4,"B","T2",[],0],[468,112,5,"B","T2",[],0],[470,139,4,"C","BW",[],0],[465,165,6,"C","BW",[],0],[476,188,5,"C","BW",[],0],[469,239,3,"C","BW",[],0],[468,287,4,"B","T2",[],0],[470,312,4,"D","T2",[],0],[472,315,5,"D","T2",[6],0],[475,318,4,"D","T2",[],0],[473,341,5,"D","T2",[],0],[474,341,7,"D","T2",[5,7],0],[477,335,5,"D","T2",[7],0],[471,365,4,"D","T2",[],0],[470,362,6,"D","T2",[6],0],[467,370,5,"D","T2",[],0],[472,393,4,"D","T3",[8],0],[476,397,4,"D","T3",[],0],[478,398,4,"D","T3",[9],0],[470,419,7,"D","T3",[],0],[467,417,7,"D","T3",[],0],[478,411,5,"D","T3",[],0],[471,445,3,"D","T3",[],0],[469,447,6,"D","T3",[],0],[481,450,3,"D","T3",[],0],[467,479,4,"D","T3",[],0],[464,481,4,"D","T3",[],0],[474,482,4,"D","T3",[],0],[471,496,3,"D","T3",[],0],[468,501,5,"D","T3",[],0],[474,489,5,"D","T3",[10],0],[476,530,5,"D","T3",[],0],[475,529,3,"D","T3",[],0],[473,531,7,"D","T3",[],0],[475,552,4,"D","T3",[],0],[471,554,7,"D","T3",[],0],[466,554,7,"D","T3",[],0],[474,572,5,"D","T3",[],0],[473,570,3,"D","T3",[],0],[465,567,6,"D","T3",[],0],[496,36,3,"B","T2",[],0],[499,55,5,"B","T2",[],0],[496,83,6,"B","T2",[],0],[498,105,4,"B","T2",[5],0],[500,140,3,"C","BW",[],0],[500,163,6,"C","BW",[],0],[492,188,4,"C","BW",[],0],[497,216,5,"C","BW",[],0],[497,235,4,"C","BW",[],0],[501,296,7,"B","T2",[6],0],[497,321,5,"D","T2",[6],0],[497,321,4,"D","T2",[4],0],[496,325,5,"D","T2",[4,4,7],0],[495,344,5,"D","T2",[],0],[497,348,5,"D","T2",[],0],[496,351,7,"D","T2",[],0],[494,374,6,"D","T3",[],0],[497,378,5,"D","T3",[],0],[488,381,7,"D","T3",[],0],[493,401,3,"D","T3",[],0],[494,397,5,"D","T3",[],0],[494,410,6,"D","T3",[],0],[501,414,6,"D","T3",[],0],[500,413,3,"D","T3",[],0],[495,424,3,"D","T3",[],0],[503,445,7,"D","T3",[],0],[499,442,5,"D","T3",[],0],[502,436,3,"D","T3",[],0],[494,469,5,"D","T3",[],0],[497,469,7,"D","T3",[],0],[501,468,5,"D","T3",[],0],[500,493,3,"D","T3",[],0],[503,496,3,"D","T3",[],0],[500,496,6,"D","T3",[],0],[499,521,6,"D","T3",[],0],[495,522,5,"D","T3",[],0],[504,517,5,"D","T3",[],0],[498,548,3,"D","T3",[],0],[496,544,3,"D","T3",[],0],[502,540,6,"D","T3",[],0],[503,580,6,"D","T3",[],0],[502,578,6,"D","T3",[],0],[504,572,4,"D","T3",[],0],[525,29,7,"B","T2",[],0],[519,62,7,"B","T2",[],0],[531,76,7,"B","T2",[2],0],[525,114,7,"B","T2",[],0],[528,135,6,"C","BW",[],0],[526,156,7,"C","BW",[],0],[526,187,6,"C","BW",[],0],[521,211,7,"C","BW",[],0],[529,269,4,"B","T2",[],0],[520,287,6,"B","T2",[],0],[527,320,7,"D","T2",[3],0],[524,322,4,"D","T2",[],0],[521,329,3,"D","T2",[],0],[527,346,5,"D","T3",[],0],[527,347,3,"D","T3",[],0],[528,343,7,"D","T3",[2],0],[520,369,6,"D","T3",[],0],[518,369,3,"D","T3",[3],0],[512,368,5,"D","T3",[],0],[526,389,7,"D","T3",[],0],[522,392,3,"D","T3",[],0],[519,397,6,"D","T3",[],0],[530,425,7,"D","T3",[],0],[533,421,7,"D","T3",[],0],[532,416,7,"D","T3",[],0],[524,444,7,"D","T3",[],0],[521,441,3,"D","T3",[],0],[525,449,4,"D","T3",[],0],[523,466,7,"D","T3",[4],0],[527,466,5,"D","T3",[],0],[515,463,5,"D","T3",[10],0],[528,500,6,"D","T3",[],0],[529,502,7,"D","T3",[],0],[530,507,7,"D","T3",[],0],[527,525,6,"D","T3",[],0],[526,529,6,"D","T3",[],0],[519,520,6,"D","T3",[],0],[528,545,6,"D","T3",[],0],[525,540,7,"D","T3",[4],0],[523,551,7,"D","T3",[],0],[524,581,4,"D","T3",[],0],[527,577,5,"D","T3",[],0],[519,577,3,"D","T3",[],0],[543,27,4,"B","T2",[],0],[556,51,3,"B","T2",[],0],[549,79,4,"B","T2",[],0],[554,105,4,"B","T2",[],0],[544,139,4,"C","BW",[],0],[552,156,5,"C","BW",[],0],[552,180,3,"C","BW",[],0],[555,207,3,"C","BW",[],0],[546,235,3,"C","BW",[],0],[552,270,7,"B","T2",[],0],[545,285,7,"B","T2",[],0],[548,312,5,"D","T3",[],0],[543,314,3,"D","T3",[],0],[551,303,7,"D","T2",[],0],[545,343,3,"D","T3",[],0],[542,344,4,"D","T3",[],0],[555,351,4,"D","T3",[],0],[554,362,6,"D","T3",[],0],[555,365,5,"D","T3",[],0],[552,365,3,"D","T3",[],0],[557,392,4,"D","T3",[],0],[556,387,6,"D","T3",[],0],[557,386,6,"D","T3",[],0],[550,417,3,"D","T3",[],0],[549,419,3,"D","T3",[],0],[555,426,5,"D","T3",[],0],[547,440,3,"D","T3",[],0],[552,442,7,"D","T3",[],0],[557,446,5,"D","T3",[],0],[551,467,4,"D","T3",[],0],[549,463,4,"D","T3",[],0],[556,477,6,"D","T3",[],0],[555,503,4,"D","T3",[],0],[554,504,4,"D","T3",[10],0],[550,508,5,"D","T3",[],0],[545,531,5,"D","T3",[],0],[548,529,3,"D","T3",[],0],[535,538,6,"D","T3",[6],0],[553,543,3,"D","T3",[],0],[553,546,5,"D","T3",[],0],[557,547,6,"D","T3",[5],1],[550,573,5,"D","T3",[],0],[555,570,3,"D","T3",[],0],[555,569,7,"D","T3",[],0],[580,37,7,"B","T2",[6],0],[573,55,6,"B","T2",[6],0],[580,78,5,"B","T2",[],0],[570,107,6,"B","T2",[],0],[574,137,4,"B","T2",[],0],[576,154,5,"B","T2",[],0],[577,191,4,"B","T2",[],0],[573,217,7,"B","T2",[],0],[581,294,4,"B","T3",[],0],[571,315,4,"D","T3",[],0],[575,314,4,"D","T3",[],0],[575,316,7,"D","T3",[],0],[582,343,6,"D","T3",[],0],[581,347,3,"D","T3",[],0],[588,340,4,"D","T3",[],0],[571,366,3,"D","T3",[],0],[574,362,4,"D","T3",[],0],[564,357,3,"D","T3",[],0],[581,400,3,"D","T3",[],0],[583,395,4,"D","T3",[],0],[575,409,3,"D","T3",[],0],[572,423,7,"D","T3",[1],0],[568,424,3,"D","T3",[],0],[579,426,3,"D","T3",[],0],[573,452,4,"D","T3",[],0],[570,451,6,"D","T3",[],0],[582,447,5,"D","T3",[],0],[574,472,3,"D","T3",[],0],[573,471,3,"D","T3",[],0],[579,481,5,"D","T3",[],0],[575,492,4,"D","T3",[],0],[570,491,6,"D","T3",[],0],[569,494,5,"D","T3",[8],0],[580,521,7,"D","T3",[],0],[582,526,4,"D","T3",[],0],[582,530,4,"D","T3",[],0],[570,548,5,"D","T3",[],0],[569,553,6,"D","T3",[],0],[565,557,6,"D","T3",[],0],[577,569,5,"D","T3",[],0],[580,573,7,"D","T3",[],0],[580,576,6,"D","T3",[],0],[605,35,6,"B","T2",[],0],[599,53,5,"B","T2",[],0],[606,82,5,"B","T2",[],0],[598,107,3,"B","T2",[],0],[601,134,6,"B","T2",[],0],[606,154,5,"B","T2",[2],0],[602,189,7,"B","T2",[5,7],0],[604,214,3,"B","T2",[],0],[603,265,5,"B","T3",[],0],[606,286,5,"B","T3",[],0],[605,322,7,"D","T3",[],0],[604,325,4,"D","T3",[],0],[612,329,5,"D","T3",[],0],[608,343,5,"D","T3",[],0],[610,340,6,"D","T3",[],0],[599,353,6,"D","T3",[],0],[595,373,4,"D","T3",[],0],[597,372,5,"D","T3",[],0],[593,377,5,"D","T3",[3],0],[606,390,7,"D","T3",[],0],[608,395,4,"D","T3",[],0],[607,387,4,"D","T3",[],0],[608,417,3,"D","T3",[],0],[610,415,3,"D","T3",[],0],[617,417,3,"D","T3",[],0],[599,449,7,"D","T3",[],0],[599,451,7,"D","T3",[],0],[606,449,7,"D","T3",[],0],[607,471,7,"D","T3",[],0],[602,471,3,"D","T3",[],0],[613,461,7,"D","T3",[],0],[601,498,3,"D","T3",[],0],[602,498,6,"D","T3",[],0],[608,507,4,"D","T3",[],0],[602,524,4,"D","T3",[],0],[598,528,5,"D","T3",[],0],[603,533,7,"D","T3",[],0],[595,543,5,"D","T3",[],0],[596,545,7,"D","T3",[],0],[593,541,5,"D","T3",[],0],[609,576,5,"D","T3",[10],0],[613,580,3,"D","T3",[],0],[600,580,7,"D","T3",[],0],[624,27,5,"B","T2",[],0],[626,61,6,"B","T2",[],0],[635,75,3,"B","T2",[],0],[627,114,4,"B","T2",[],0],[634,139,5,"B","T2",[],0],[630,156,6,"B","T2",[],0],[630,182,6,"B","T2",[5],0],[629,216,6,"B","T2",[3],0],[627,268,7,"B","T3",[],0],[623,285,4,"B","T3",[],0],[628,320,4,"D","T3",[],0],[623,317,3,"D","T3",[],0],[637,326,5,"D","T3",[],0],[630,345,7,"D","T3",[],0],[634,347,5,"D","T3",[],0],[637,335,3,"D","T3",[],0],[622,374,5,"D","T3",[],0],[625,372,6,"D","T3",[],0],[623,383,5,"D","T3",[],0],[635,396,6,"D","T3",[],0],[632,399,3,"D","T3",[],0],[626,401,4,"D","T3",[],0],[625,422,4,"D","T3",[],0],[628,423,5,"D","T3",[],0],[631,416,6,"D","T3",[],0],[624,448,4,"D","T3",[],0],[620,453,3,"D","T3",[],0],[629,451,7,"D","T3",[10],0],[630,475,5,"D","T3",[],0],[630,473,7,"D","T3",[],0],[635,481,6,"D","T3",[],0],[628,493,5,"D","T3",[],0],[627,492,5,"D","T3",[],0],[638,495,5,"D","T3",[],0],[635,528,5,"D","T3",[],0],[638,526,6,"D","T3",[],0],[632,523,3,"D","T3",[],0],[626,553,7,"D","T3",[],0],[622,550,7,"D","T3",[],0],[635,548,5,"D","T3",[],0],[630,580,4,"D","T3",[],0],[634,584,5,"D","T3",[],0],[622,589,7,"D","T3",[],0],[659,27,7,"B","T2",[],0],[647,62,6,"B","T2",[],0],[655,85,6,"B","T2",[],0],[661,110,5,"B","T2",[],0],[647,133,5,"B","T2",[],0],[655,160,6,"B","T2",[],0],[652,189,7,"B","T2",[],0],[657,213,5,"B","T3",[],0],[658,292,4,"B","T3",[],0],[653,310,3,"D","T3",[],0],[648,308,4,"D","T3",[],0],[644,313,5,"D","T3",[],0],[653,339,7,"D","T3",[],0],[652,338,7,"D","T3",[],0],[648,349,6,"D","T3",[],0],[649,361,5,"D","T3",[],0],[651,364,6,"D","T3",[],0],[652,368,3,"D","T3",[],0],[653,396,6,"D","T3",[5],0],[658,394,7,"D","T3",[],0],[648,406,7,"D","T3",[],0],[649,418,7,"D","T3",[],0],[645,418,5,"D","T3",[3],0],[653,412,6,"D","T3",[],0],[657,446,5,"D","T3",[],0],[656,451,7,"D","T3",[],0],[650,449,7,"D","T3",[],0],[649,466,4,"D","T3",[],0],[645,462,6,"D","T3",[9],0],[657,456,3,"D","T3",[],0],[647,501,5,"D","T3",[],0],[644,497,5,"D","T3",[],0],[651,509,5,"D","T3",[],0],[648,522,5,"D","T3",[],0],[650,525,5,"D","T3",[],0],[640,515,6,"D","T3",[],0],[655,549,3,"D","T3",[6],1],[654,544,3,"D","T3",[3],0],[650,543,5,"D","T3",[],0],[658,570,4,"D","T3",[],0],[660,571,6,"D","T3",[],0],[653,565,7,"D","T3",[],0],[680,32,3,"B","T2",[2],0],[679,60,4,"B","T2",[],0],[679,81,3,"B","T2",[],0],[675,110,3,"B","T2",[],0],[678,133,6,"B","T2",[],0],[676,163,5,"B","T2",[],0],[683,182,5,"B","T3",[],0],[676,216,6,"B","T3",[],0],[678,262,4,"B","T3",[],0],[675,286,7,"B","T3",[],0],[681,314,4,"D","T3",[],0],[684,313,6,"D","T3",[],0],[688,313,6,"D","T3",[],0],[683,346,3,"D","T3",[],0],[685,343,4,"D","T3",[],0],[686,339,3,"D","T3",[],0],[684,372,3,"D","T3",[],0],[688,369,3,"D","T3",[],0],[674,379,5,"D","T3",[],0],[674,389,6,"D","T3",[],0],[673,387,6,"D","T3",[],0],[679,381,5,"D","T3",[],0],[676,419,3,"D","T3",[],0],[672,416,3,"D","T3",[],0],[681,415,3,"D","T3",[],0],[678,445,4,"D","T3",[],0],[678,446,5,"D","T3",[],0],[676,443,5,"D","T3",[],0],[681,475,6,"D","T3",[],0],[685,478,6,"D","T3",[],0],[681,475,7,"D","T3",[],0],[677,497,3,"D","T3",[],0],[677,500,5,"D","T3",[],0],[685,500,4,"D","T3",[],0],[678,522,5,"D","T3",[],0],[675,526,3,"D","T3",[],0],[686,519,6,"D","T3",[],0],[683,545,4,"D","T3",[],0],[687,544,4,"D","T3",[],0],[676,548,7,"D","T3",[],0],[681,576,3,"D","T3",[],0],[685,577,7,"D","T3",[],0],[687,581,3,"D","T3",[],0],[703,30,3,"B","T2",[],0],[706,55,3,"B","T2",[],0],[706,86,3,"B","T2",[],0],[712,104,4,"B","T2",[],0],[705,133,7,"B","T2",[],0],[702,155,3,"B","T3",[],0],[701,190,4,"B","T3",[],0],[700,210,5,"B","T3",[],0],[702,270,7,"B","T3",[],0],[710,294,3,"B","T3",[],0],[700,318,3,"D","T3",[],0],[696,314,5,"D","T3",[],0],[697,312,4,"D","T3",[],0],[703,342,5,"D","T3",[],0],[699,339,7,"D","T3",[],0],[697,347,7,"D","T3",[],0],[702,367,3,"D","T3",[],0],[701,368,5,"D","T3",[],0],[705,369,3,"D","T3",[],0],[702,388,7,"D","T3",[],0],[697,390,6,"D","T3",[],0],[700,380,5,"D","T3",[],0],[711,427,4,"D","T3",[],0],[712,426,6,"D","T3",[],0],[704,428,6,"D","T3",[],0],[712,451,7,"D","T3",[],0],[712,452,5,"D","T3",[4],1],[712,459,5,"D","T3",[],0],[707,470,5,"D","T3",[],0],[707,470,7,"D","T3",[],0],[713,466,4,"D","T3",[],0],[699,499,3,"D","T3",[],0],[697,501,3,"D","T3",[],0],[694,501,4,"D","T3",[],0],[699,530,4,"D","T3",[],0],[702,526,6,"D","T3",[],0],[695,534,7,"D","T3",[],0],[710,543,7,"D","T3",[],0],[713,547,4,"D","T3",[5],0],[719,550,6,"D","T3",[],0],[709,569,7,"D","T3",[],0],[712,566,7,"D","T3",[],0],[707,560,7,"D","T3",[],0],[734,36,3,"B","T2",[],0],[728,51,5,"B","T2",[],0],[738,77,3,"B","T2",[],0],[736,106,7,"B","T3",[],0],[732,133,4,"B","T3",[],0],[737,167,6,"B","T3",[],0],[726,193,6,"B","T3",[],0],[731,210,5,"B","T3",[],0],[729,260,7,"B","T3",[],0],[728,285,5,"B","T3",[],0],[735,309,3,"D","T3",[],0],[738,314,6,"D","T3",[],0],[734,312,5,"D","T3",[],0],[737,346,3,"D","T3",[],0],[738,345,5,"D","T3",[],0],[741,339,6,"D","T3",[],0],[732,370,3,"D","T3",[],0],[729,368,6,"D","T3",[],0],[733,368,5,"D","T3",[],0],[736,399,5,"D","T3",[],0],[734,402,6,"D","T3",[],0],[743,390,3,"D","T3",[],0],[730,425,6,"D","T3",[],0],[726,421,7,"D","T3",[],0],[739,429,3,"D","T3",[],0],[737,446,7,"D","T3",[],0],[734,451,4,"D","T3",[],0],[739,453,3,"D","T3",[],0],[730,472,7,"D","T3",[12],0],[735,470,5,"D","T3",[],0],[739,468,7,"D","T3",[],0],[728,492,4,"D","T3",[],0],[732,495,4,"D","T3",[],0],[718,498,5,"D","T3",[],0],[730,524,3,"D","T3",[],0],[726,529,6,"D","T3",[],0],[729,517,3,"D","T3",[],0],[733,546,4,"D","T3",[],0],[738,548,5,"D","T3",[],0],[729,549,3,"D","T3",[],0],[734,577,6,"D","T3",[],0],[737,579,6,"D","T3",[13],0],[731,579,4,"D","T3",[],0],[765,24,7,"B","T2",[],0],[752,60,3,"B","T2",[],0],[762,77,5,"B","T3",[],0],[762,103,6,"B","T3",[],0],[752,136,3,"B","T3",[],0],[756,165,5,"B","T3",[],0],[756,190,3,"B","T3",[],0],[754,206,5,"B","T3",[],0],[759,262,7,"B","T3",[],0],[761,295,4,"B","T3",[],0],[759,316,6,"D","T3",[],0],[759,318,5,"D","T3",[],0],[757,311,7,"D","T3",[],0],[753,336,5,"D","T3",[],0],[753,332,5,"D","T3",[],0],[749,336,6,"D","T3",[],0],[759,366,5,"D","T3",[],0],[755,361,5,"D","T3",[],0],[757,376,4,"D","T3",[],0],[753,398,7,"D","T3",[],0],[754,401,3,"D","T3",[],0],[752,397,7,"D","T3",[],0],[763,415,7,"D","T3",[],0],[762,413,3,"D","T3",[],0],[763,408,7,"D","T3",[],0],[765,448,3,"D","T3",[6],0],[767,448,5,"D","T3",[],0],[774,446,4,"D","T3",[],0],[752,466,7,"D","T3",[],0],[754,467,5,"D","T3",[],0],[749,457,6,"D","T3",[],0],[751,499,4,"D","T3",[],0],[754,501,7,"D","T3",[],0],[748,494,3,"D","T3",[],0],[752,530,6,"D","T3",[],0],[756,534,5,"D","T3",[],0],[761,523,5,"D","T3",[],0],[752,545,4,"D","T3",[],0],[749,547,6,"D","T3",[],0],[746,540,7,"D","T3",[],0],[763,573,4,"D","T3",[],0],[766,569,7,"D","T3",[],0],[760,571,5,"D","T3",[],0],[781,25,6,"B","T2",[],0],[787,61,4,"B","T3",[],0],[781,79,3,"B","T3",[],0],[780,105,7,"B","T3",[],0],[786,137,7,"B","T3",[],0],[780,155,5,"B","T3",[],0],[787,192,4,"B","T3",[],0],[779,205,6,"B","T3",[],0],[779,269,3,"B","T3",[],0],[784,292,6,"B","T3",[],0],[790,322,3,"D","T3",[],0],[790,321,3,"D","T3",[],0],[789,327,6,"D","T3",[],0],[786,348,3,"D","T3",[],0],[790,346,7,"D","T3",[9],0],[794,340,6,"D","T3",[],0],[784,368,5,"D","T3",[],0],[783,366,3,"D","T3",[],0],[783,362,4,"D","T3",[],0],[788,392,5,"D","T3",[],0],[784,389,7,"D","T3",[],0],[797,388,4,"D","T3",[],0],[778,421,4,"D","T3",[],0],[776,419,4,"D","T3",[],0],[776,424,4,"D","T3",[],0],[791,441,4,"D","T3",[],0],[795,439,6,"D","T3",[],0],[782,449,3,"D","T3",[],0],[785,470,4,"D","T3",[],0],[789,468,5,"D","T3",[9],0],[783,469,5,"D","T3",[],0],[781,496,6,"D","T3",[],0],[776,492,5,"D","T3",[],0],[787,495,4,"D","T3",[],0],[790,524,7,"D","T3",[],0],[792,524,4,"D","T3",[],0],[792,519,5,"D","T3",[],0],[785,543,5,"D","T3",[],0],[784,542,7,"D","T3",[],0],[793,552,4,"D","T3",[],0],[786,573,5,"D","T3",[],0],[785,577,6,"D","T3",[],0],[786,574,4,"D","T3",[],0]];
+{
+const N=11;
+const steps=['Briefing','Detect','Case definition','Epi curve','Spot map','Denominators','Scan','Gradient','Confirm source','Control','Report'];
+const HH=DATA.map(d=>({x:d[0],y:d[1],p:d[2],b:d[3],s:d[4],c:d[5],sch:d[6]}));
+const TAPS={T1:[150,150],T2:[380,260],T3:[610,470]};
+const SCHOOL=[330,330],MARKET=[240,440],COL=[440,130,570,250];
+const BLK={A:{r:[0,0,300,300],n:'Station Road',l:[14,24]},B:{r:[300,0,800,300],n:'Bazar Para',l:[786,24],e:1},C:{r:COL,n:'Shanti Colony',l:[505,146]},D:{r:[420,300,800,600],n:'Nayapara',l:[786,590],e:1},E:{r:[0,300,420,600],n:'School Lane',l:[14,590]}};
+const TP=HH.reduce((a,h)=>a+h.p,0),TC=HH.reduce((a,h)=>a+h.c.length,0),RATE=TC/TP;
+const dist=(a,b,x,y)=>Math.hypot(a-x,b-y);
+const bstat={};Object.keys(BLK).forEach(k=>{const s=HH.filter(h=>h.b===k);bstat[k]={h:s.length,p:s.reduce((a,h)=>a+h.p,0),c:s.reduce((a,h)=>a+h.c.length,0)};bstat[k].r=bstat[k].c/bstat[k].p*1000});
+
+const Q={
+q1a:{t:'Is this an outbreak?',s:1,o:[
+['Yes: 22 cases in two days against an expected 2 to 3 a week',1,'Right. Far above the expected count for the place and season.'],
+['No: diarrhoea always rises in the monsoon',0,'Seasonal rise is built into the July baseline; this is many times above it.'],
+['Only once stool culture confirms cholera',0,'Outbreaks are recognised on epidemiological grounds. Culture tells you the agent.']],why:'Compare observed with expected for the same place and time of year.'},
+q1b:{t:'What is a spatial cluster?',s:1,o:[
+['Any area where many cases live',0,'Many cases may just mean many people. It ignores the population at risk.'],
+['An area with more cases than expected, given the number of people living there',1,'Right. A cluster is an excess over expectation, which needs a denominator.'],
+['Several cases in one household',0,'That is household clustering, a different idea.']],why:'Expectation depends on population, so every cluster claim needs a denominator.'},
+q2a:{t:'Which case definition will you use?',s:1,o:[
+['Any person in the district with diarrhoea since June',0,'Far too broad in place and time.'],
+['Any person living in or visiting Ward 14 with 3 or more loose or watery stools in 24 hours, onset on or after 1 July',1,'Right. Clinical criteria with place and time, sensitive enough for house-to-house search.'],
+['Any person in Ward 14 who drank municipal tap water and had diarrhoea',0,'This builds a suspected exposure into the definition, so you could never test it.'],
+['Culture-confirmed cholera only',0,'Too specific for case finding; most cases will never be cultured.']],why:'Keep the definition simple, sensitive and free of the exposure under study.'},
+q2b:{t:'Which locations should the case form record?',tag:'Select all that apply',s:0,o:[
+['Home address with a GPS point or landmark',1,'Yes. The basis of the map.'],
+['School or workplace',1,'Yes. People are exposed where they spend the day, not only at home.'],
+['Usual source of drinking water',1,'Yes. The key exposure for a waterborne disease.'],
+['Meals or drinks taken outside the home',1,'Yes. Tests a food-borne alternative.'],
+['Only the health facility where the patient was treated',0,'Facility location tells you about care seeking, not about exposure.']],why:'Map where exposure may happen, not only where people sleep.'},
+q3a:{t:'What does the epidemic curve suggest?',s:1,o:[
+['A single point-source exposure, such as one shared meal',0,'A single meal would give onsets within about 2–3 days of each other.'],
+['A continuing common source, such as water, over about a week',1,'Right. Onsets run from 1 to 13 July, peaking on 5 July, wider than one incubation period.'],
+['Propagated person-to-person spread in waves',0,'There are no successive waves one incubation period apart.']],why:'Compare the spread of onsets with the incubation period of the suspected agent.'},
+q4a:{t:'What do you see on the spot map?',s:1,o:[
+['Dots are densest in Block D, so Block D is where the source is',0,'Turn on the household layer: Block D is simply where most people live.'],
+['Cases bunch near the centre of the ward around Tap 2 and the drain; Block D also has many dots, but it is crowded',1,'Right. The central bunch stands out against the housing; the Block D dots largely follow the housing.'],
+['Cases are spread evenly; there is no pattern',0,'With the household layer on, the centre has more dots than its housing would predict.']],why:'Read dots against the population layer before drawing conclusions.'},
+q4b:{t:'Why can a spot map alone mislead?',s:1,o:[
+['The dots are too small to see',0,'Not the issue.'],
+['It shows no denominators: dots pile up wherever people pile up',1,'Right. You need rates to compare risk between areas.'],
+['GPS points are always inaccurate',0,'A few metres of error do not create or hide a cluster of this size.']],why:'Counts show burden; rates show risk.'},
+q5a:{t:'Which block has the highest attack rate?',s:1,o:[
+['Block D, with 51 cases',0,'Most cases, but 2,366 people: 21.6 per 1,000, below the ward average of 26.0.'],
+['Block E at 38.9 per 1,000, with Block B close behind at 37.8',1,'Right. The two blocks either side of Tap 2.'],
+['Block A',0,'Block A has 10.9 per 1,000.'],
+['Shanti Colony',0,'Shanti Colony has no cases at all.']],why:'Switch the map between counts and rates to see the ranking change.'},
+q5b:{t:'Why might block rates still understate the problem?',s:1,o:[
+['The excess sits on the boundary of Blocks B and E, so each block mixes affected and unaffected households and dilutes the signal',1,'Right. Administrative areas can split and hide a cluster (the modifiable areal unit problem).'],
+['Rates are less accurate than counts',0,'Rates are what let you compare areas fairly.'],
+['Small blocks always have low rates',0,'Small areas give unstable rates, high or low, not systematically low ones.']],why:'Areas drawn for administration rarely match the shape of an exposure.'},
+q6a:{t:'Which window shows the strongest excess over expected?',s:1,o:[
+['Tap 3, 200 m: the most cases inside the window (47)',0,'More cases, but 58 were expected there: fewer than expected.'],
+['Tap 2, 100 m: 24 cases against 5.1 expected, about 4.7 times expected',1,'Right. The highest observed-to-expected ratio of any window.'],
+['Market, 200 m: 40 cases against 22.6 expected',0,'A real excess, but it comes from the window’s edge overlapping the area around Tap 2.']],why:'Judge windows by observed ÷ expected and relative risk, not by raw counts.'},
+q6b:{t:'What caution applies to the "best" window?',s:1,o:[
+['Testing many windows makes a chance excess likely somewhere; test significance (for example with SaTScan’s Monte Carlo method) and check plausibility',1,'Right. The scan statistic corrects for having looked at many windows.'],
+['None: the window with the highest ratio proves the source',0,'A cluster locates a problem; it does not prove a cause.'],
+['Always choose the largest window',0,'Large windows dilute a small cluster with unaffected people.']],why:'Cluster detection generates a hypothesis; analytical and environmental work tests it.'},
+q7a:{t:'What does the distance gradient show?',s:1,o:[
+['Risk falls steadily with distance from Tap 2: a spatial dose–response pointing to a source at or near it',1,'Right. From about 121 per 1,000 within 100 m to about 11 beyond 300 m.'],
+['Housing is densest near Tap 2, which explains it',0,'Density is highest in Block D, far from Tap 2, where rates are low. Rates already allow for population.'],
+['Cases near Tap 2 were more likely to be reported',0,'The house-to-house search covered every block equally, so reporting bias is unlikely.']],why:'A gradient is stronger evidence than a single hot spot.'},
+q7b:{t:'Shanti Colony is about 60 m from Tap 2, yet none of its 96 residents fell ill. Why does this matter?',s:1,o:[
+['They drink from their own borewell, not Tap 2: closeness without the exposure brings no risk',1,'Right. It points to the water, not to air, flies or simple proximity.'],
+['It is chance and can be ignored',0,'With a rate near 121 per 1,000 nearby, about a dozen cases would be expected here; zero is informative.'],
+['Wealthier families are immune to cholera',0,'Immunity does not follow income; exposure does.']],why:'Unaffected groups close to a suspected source are powerful evidence.'},
+q7c:{t:'Four cases live in Nayapara, far from Tap 2, near Tap 3. What explains them best?',s:1,o:[
+['They are schoolchildren whose school, next to Tap 2, takes its drinking water from that tap',1,'Right. They were exposed where they spend the day, not at home.'],
+['Tap 3 is a second source of contamination',0,'Rates around Tap 3 are below expected, and these four share school attendance.'],
+['Person-to-person spread within their households',0,'None of their household members fell ill.']],why:'This is why the case form records school and workplace as well as home.'},
+q8a:{t:'32 of 40 cases and 18 of 80 controls drank water from Tap 2. What is the odds ratio?',s:1,o:[
+['13.8',1,'Right. (32 × 62) ÷ (8 × 18) = 1,984 ÷ 144 = 13.8; 95% CI about 5.4 to 35.'],
+['3.56',0,'This compares proportions exposed (0.80 ÷ 0.225), not odds.'],
+['1.18',0,'That is the odds ratio for street food at the market.'],
+['0.07',0,'This is (b × c) ÷ (a × d), the inverse.']],why:'OR = (a × d) ÷ (b × c), with b = 40 − 32 = 8 and d = 80 − 18 = 62.'},
+q8b:{t:'Residual free chlorine at Tap 2 is 0.0 mg/L. What does it mean?',s:1,o:[
+['Below the minimum of 0.2 mg/L at the consumer end: the water has no protection, and contamination has used up the chlorine',1,'Right. Together with the positive H₂S strip, the water is faecally contaminated.'],
+['It is normal for standposts to have no chlorine',0,'Taps 1 and 3 on the same line read 0.3 and 0.4 mg/L.'],
+['Zero chlorine is safer because chlorine is harmful',0,'Chlorine at these levels is safe and protects against pathogens.']],why:'Residual chlorine is a quick field indicator of whether piped water is protected.'},
+q8c:{t:'How did sewage most likely get into Tap 2 water?',s:1,o:[
+['Back-siphonage: during the hours of no supply, pressure falls and the corroded joint under the drain draws in drain water',1,'Right. Intermittent supply plus a leak under a drain is a classic route.'],
+['Groundwater seeping into the reservoir',0,'Taps 1 and 3 on the same supply are chlorinated and clean.'],
+['Users touching the tap mouth',0,'This could contaminate a single container, not drop chlorine to zero in the supply.']],why:'Find the mechanism, so the fix is permanent.'},
+q9a:{t:'Which control measures do you recommend?',tag:'Select all that apply',s:0,o:[
+['Close Tap 2 and supply water by tanker until the line is repaired',1,'Yes. Removes the source at once.'],
+['Repair the joint, reroute the pipe clear of the drain, flush and super-chlorinate, then test residual chlorine daily',1,'Yes. A permanent fix with verification.'],
+['Set up ORS depots and a treatment corner with IV fluids; zinc for children',1,'Yes. Prompt rehydration keeps the case fatality rate below 1%.'],
+['Chlorine tablets or boiling advice for households, with hand-washing and safe food messages',1,'Yes. Protects households while the supply is fixed.'],
+['Mass antibiotic prophylaxis for the whole ward',0,'Not recommended for cholera: it does not stop outbreaks and drives resistance.'],
+['Close all street food stalls permanently',0,'Market food showed no association (OR 1.18); permanent closure is unjustified.']],why:'Remove the source, fix the cause, treat cases, and protect households.'},
+q9b:{t:'Tap 2 was closed on 8 July. Did that end the outbreak?',s:1,o:[
+['Yes: cases stopped because the tap was closed',0,'Cases had peaked on 5 July and were already falling before the closure.'],
+['Cases were already declining after the 5 July peak; closure prevented further cases and a second wave, but cannot take all the credit',1,'Right. The same lesson as the Broad Street pump handle in 1854.'],
+['No: closing the tap was pointless',0,'Without closure, exposure would have continued whenever supply resumed.']],why:'Read control measures against the epidemic curve honestly.'}
+};
+
+let st={cur:0,seen:0,ans:{},score:0};
+try{const v=JSON.parse(localStorage.getItem('ward14')||'null');if(v&&v.ans)st=v}catch(e){}
+const save=()=>{try{localStorage.setItem('ward14',JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s);
+const maxScoreF=()=>Object.keys(Q).length+Object.keys(G).length+1;
+
+function renderQ(id){
+  const q=Q[id],el=document.querySelector('[data-q="'+id+'"]');
+  const ty=q.s?'radio':'checkbox',a=st.ans[id];
+  el.className='q';
+  el.innerHTML='<p class="qt">'+q.t+(q.tag?'<span class="tag">'+q.tag+'</span>':'')+'</p>'+q.o.map((o,i)=>'<label class="opt" id="'+id+'o'+i+'"><input type="'+ty+'" name="'+id+'" value="'+i+'"><span>'+o[0]+'<span class="fb" hidden>'+o[2]+'</span></span></label>').join('')+
+  '<div class="row"><button class="btn" data-sub="'+id+'">Check answer</button><button class="btn sec" data-retry="'+id+'" hidden>Try again</button></div><div class="verdict" aria-live="polite"></div><div class="why" hidden>'+q.why+'</div>';
+  if(a)showQ(id,a.sel,a.ok);
+}
+function showQ(id,sel,ok){
+  const q=Q[id],el=document.querySelector('[data-q="'+id+'"]');
+  q.o.forEach((o,i)=>{const L=el.querySelector('#'+id+'o'+i),inp=L.querySelector('input');inp.checked=sel.includes(i);inp.disabled=true;
+    const show=sel.includes(i)||o[1];L.classList.toggle('r',!!o[1]&&show);L.classList.toggle('w',!o[1]&&sel.includes(i));L.querySelector('.fb').hidden=!show});
+  const v=el.querySelector('.verdict');v.textContent=ok?'Correct.':'Not quite: the right answers are marked in green.';v.className='verdict '+(ok?'r':'w');
+  el.querySelector('.why').hidden=false;el.querySelector('[data-sub]').hidden=true;el.querySelector('[data-retry]').hidden=false;
+}
+function submitQ(id){
+  const el=document.querySelector('[data-q="'+id+'"]'),q=Q[id];
+  const sel=[...el.querySelectorAll('input:checked')].map(x=>+x.value);
+  if(!sel.length){const v=el.querySelector('.verdict');v.textContent='Choose an answer first.';v.className='verdict w';return}
+  const right=q.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);
+  const ok=sel.length===right.length&&right.every(i=>sel.includes(i));
+  if(!st.ans[id]){st.ans[id]={sel,ok};if(ok)st.score++}else st.ans[id]={...st.ans[id],sel,ok};
+  save();showQ(id,sel,ok);updFile();if(id==='q8a')renderCC();
+}
+function retryQ(id){const a=st.ans[id];delete st.ans[id];renderQ(id);st.ans[id]=a}
+
+// ---------- map ----------
+const maps={};
+function mapView(id,opt){
+  const box=document.getElementById(id),svg=box.querySelector('svg');
+  const m={box,svg,opt};maps[id]=m;
+  const ro=new ResizeObserver(()=>drawMap(m));ro.observe(svg);m.ro=ro;return m;
+}
+function mix(p){return 'color-mix(in srgb,var(--c1) '+Math.round(p)+'%,var(--bg))'}
+function drawMap(m){
+  const W=m.svg.clientWidth,H=m.svg.clientHeight;if(!W)return;
+  const k=Math.min(W/800,H/600),ox=(W-800*k)/2,oy=(H-600*k)/2,o=m.opt,L=o.layers||{};
+  const X=v=>ox+v*k,Y=v=>oy+v*k,small=W<520;
+  let s='<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+800*k+'" height="'+600*k+'" fill="var(--panel)" rx="6"/>';
+  // block fills / outlines
+  if(o.fill||L.blocks!==false){
+    const mx=o.fill==='count'?Math.max(...Object.values(bstat).map(b=>b.c)):40;
+    Object.entries(BLK).forEach(([key,b])=>{const [x0,y0,x1,y1]=b.r;
+      const v=o.fill==='count'?bstat[key].c:bstat[key].r;
+      const f=o.fill?mix(Math.min(1,v/mx)*72):'none';
+      s+='<rect x="'+X(x0)+'" y="'+Y(y0)+'" width="'+(x1-x0)*k+'" height="'+(y1-y0)*k+'" fill="'+f+'" stroke="var(--mute)" stroke-width="1" stroke-dasharray="4 3"/>'});
+  }
+  if(o.colony)s+='<rect x="'+X(COL[0])+'" y="'+Y(COL[1])+'" width="'+(COL[2]-COL[0])*k+'" height="'+(COL[3]-COL[1])*k+'" fill="var(--tape)" opacity=".55"/>';
+  if(o.rings){[100,200,300].forEach(r=>{s+='<circle cx="'+X(380)+'" cy="'+Y(260)+'" r="'+r*k+'" fill="none" stroke="var(--c4)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+X(380)+'" y="'+(Y(260-r)-4)+'" text-anchor="middle" font-size="12" fill="var(--c4)">'+r+' m</text>'})}
+  // drain
+  if(L.drain!==false){let d='M'+X(0)+' '+Y(280);for(let x=20;x<=800;x+=20)d+=' L'+X(x)+' '+Y(280-x*.05+(x/20%2?3:-3));s+='<path d="'+d+'" fill="none" stroke="#8a6a3b" stroke-width="'+Math.max(2,4*k)+'" opacity=".8"/>'}
+  // pipeline
+  if(L.water!==false){s+='<polyline points="'+[[20,40],TAPS.T1,TAPS.T2,TAPS.T3].map(p=>X(p[0])+','+Y(p[1])).join(' ')+'" fill="none" stroke="var(--c4)" stroke-width="'+Math.max(1.5,3*k)+'"/>'}
+  // households
+  if(L.hh){const r=Math.max(1.1,1.7*k);s+=HH.map(h=>'<circle cx="'+X(h.x)+'" cy="'+Y(h.y)+'" r="'+r+'" fill="var(--mute)" opacity=".45"/>').join('')}
+  // cases
+  if(o.cases!==false){const r=Math.max(2,3.2*k);
+    s+=HH.filter(h=>h.c.length).map(h=>h.c.map((d,i)=>{const a=i*2.3,j=i?4:0;const sch=o.anom&&h.sch;return '<circle cx="'+X(h.x+Math.cos(a)*j)+'" cy="'+Y(h.y+Math.sin(a)*j)+'" r="'+(sch?r*1.8:r)+'" fill="'+(sch?'var(--c2)':'var(--c1)')+'" stroke="var(--bg)" stroke-width="'+(sch?1.5:.6)+'"/>'}).join('')).join('')}
+  // landmarks
+  const lab=(x,y,t,anc)=>'<text x="'+x+'" y="'+y+'" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="'+(anc||'start')+'">'+t+'</text>';
+  if(L.water!==false)Object.entries(TAPS).forEach(([n,p])=>{s+='<rect x="'+(X(p[0])-6)+'" y="'+(Y(p[1])-6)+'" width="12" height="12" fill="var(--c4)" stroke="var(--bg)" stroke-width="1.5"/>'+lab(X(p[0])+10,Y(p[1])-8,small?n:'Tap '+n[1])});
+  s+='<path d="M'+(X(SCHOOL[0])-7)+' '+(Y(SCHOOL[1])+6)+' h14 v-8 l-7 -6 l-7 6z" fill="var(--c4)" opacity="'+(o.anom?1:.6)+'"/>';
+  if(o.anom||!small)s+=lab(X(SCHOOL[0])-10,Y(SCHOOL[1])+20,'School','end');
+  s+='<circle cx="'+X(MARKET[0])+'" cy="'+Y(MARKET[1])+'" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/>'+(small?'':lab(X(MARKET[0])+11,Y(MARKET[1])+5,'Market'));
+  // block labels
+  if(L.blocks!==false||o.fill)Object.entries(BLK).forEach(([key,b])=>{const v=o.fill==='count'?' · '+bstat[key].c:o.fill?' · '+bstat[key].r.toFixed(1):'';
+    s+='<text x="'+X(b.l[0])+'" y="'+Y(b.l[1])+'" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="'+(key==='C'?'middle':b.e?'end':'start')+'">'+key+(small?'':' '+b.n)+v+'</text>'});
+  // scan window
+  if(o.scan){const c=SCAN_C[o.scan.c];s+='<circle cx="'+X(c[0])+'" cy="'+Y(c[1])+'" r="'+o.scan.r*k+'" fill="var(--c4)" fill-opacity=".12" stroke="var(--c4)" stroke-width="2.5"/>'}
+  // scale bar
+  if(!o.fill)s+='<line x1="'+X(170)+'" x2="'+X(270)+'" y1="'+Y(585)+'" y2="'+Y(585)+'" stroke="var(--ink)" stroke-width="2"/><text x="'+X(220)+'" y="'+(Y(585)-6)+'" text-anchor="middle" font-size="12" fill="var(--ink)">100 m</text>';
+  m.svg.innerHTML=s;
+}
+
+// step 4 layers
+const lay4={hh:false,water:true,drain:true,blocks:true};
+const layNames={hh:'Households',water:'Water pipes and taps',drain:'Storm drain',blocks:'Block boundaries'};
+function renderLay4(){
+  $('#lay4').innerHTML=Object.keys(lay4).map(k=>'<button type="button" class="btn sec" data-lay="'+k+'" aria-pressed="'+lay4[k]+'">'+layNames[k]+'</button>').join('');
+  $('#leg4').innerHTML='<span><i style="background:var(--c1)"></i>Case (home)</span>'+(lay4.hh?'<span><i style="background:var(--mute)"></i>Household</span>':'')+(lay4.water?'<span><i style="background:var(--c4)"></i>Pipe and taps</span>':'')+(lay4.drain?'<span><i style="background:#8a6a3b"></i>Open drain</span>':'')+'<span>House: school · circle: market</span>';
+}
+const m4=mapView('m4',{layers:lay4});
+const m5=mapView('m5',{fill:'rate',layers:{water:false,drain:false,hh:false},cases:false});
+const SCAN_C={T1:TAPS.T1,T2:TAPS.T2,T3:TAPS.T3,Market:MARKET,Colony:[505,190]};
+const SCAN_N={T1:'Tap 1',T2:'Tap 2',T3:'Tap 3',Market:'Market',Colony:'Shanti Colony',custom:'Your point'};let tries=0;
+const scan={c:'T1',r:150};
+const m6=mapView('m6',{scan,layers:{hh:false}});
+m6.svg.style.cursor='crosshair';
+m6.svg.addEventListener('click',e=>{const r=m6.svg.getBoundingClientRect(),W=r.width,H=r.height,k=Math.min(W/800,H/600),ox=(W-800*k)/2,oy=(H-600*k)/2;
+  const mx=(e.clientX-r.left-ox)/k,my=(e.clientY-r.top-oy)/k;if(mx<0||my<0||mx>800||my>600)return;SCAN_C.custom=[mx,my];scan.c='custom';tries++;renderScan()});
+const m7=mapView('m7',{colony:1,anom:1,rings:0,layers:{hh:false}});
+
+function renderBlk(){
+  $('#blk').innerHTML='<thead><tr><th>Block</th><th class="n">Households</th><th class="n">Population</th><th class="n">Cases</th><th class="n">Rate per 1,000</th></tr></thead><tbody>'+
+  Object.entries(BLK).map(([k,b])=>{const v=bstat[k];return '<tr><td>'+k+' '+b.n+'</td><td class="n">'+v.h+'</td><td class="n">'+v.p.toLocaleString('en-IN')+'</td><td class="n">'+v.c+'</td><td class="n">'+v.r.toFixed(1)+'</td></tr>'}).join('')+
+  '<tr><td><b>Ward 14</b></td><td class="n"><b>'+HH.length+'</b></td><td class="n"><b>'+TP.toLocaleString('en-IN')+'</b></td><td class="n"><b>'+TC+'</b></td><td class="n"><b>'+(RATE*1000).toFixed(1)+'</b></td></tr></tbody>';
+}
+function renderScan(){
+  $('#scC').innerHTML='<span class="small" style="width:5.5em">Centre</span>'+Object.keys(SCAN_C).map(k=>'<button type="button" class="btn sec" data-sc="'+k+'" aria-pressed="'+(scan.c===k)+'">'+SCAN_N[k]+'</button>').join('');
+  $('#scR').innerHTML='<span class="small" style="width:5.5em">Radius</span>'+[100,150,200].map(r=>'<button type="button" class="btn sec" data-sr="'+r+'" aria-pressed="'+(scan.r===r)+'">'+r+' m</button>').join('');
+  const c=SCAN_C[scan.c],inn=HH.filter(h=>dist(h.x,h.y,c[0],c[1])<scan.r);
+  const P=inn.reduce((a,h)=>a+h.p,0),O=inn.reduce((a,h)=>a+h.c.length,0),E=P*RATE;
+  const rr=(O/P)/((TC-O)/(TP-P)),oe=O/E;
+  $('#scOut').innerHTML='<div class="small">'+SCAN_N[scan.c]+', '+scan.r+' m window</div><div class="big">'+oe.toFixed(2)+'</div><div class="small">observed ÷ expected</div>'+
+  '<table style="margin-top:12px"><tbody><tr><td>People inside</td><td class="n">'+P.toLocaleString('en-IN')+'</td></tr><tr><td>Cases observed</td><td class="n">'+O+'</td></tr><tr><td>Cases expected</td><td class="n">'+E.toFixed(1)+'</td></tr><tr><td>Relative risk, inside vs outside</td><td class="n">'+rr.toFixed(2)+'</td></tr></tbody></table>'+
+  '<div class="verdict '+(oe>=1.5?'w':oe<1?'r':'')+'" style="margin-top:8px">'+(oe>=3?'Strong excess: a candidate cluster.':oe>=1.5?'Some excess.':oe<1?'Fewer cases than expected.':'About as expected.')+'</div>';
+  drawMap(m6);
+  if(scan.c==='custom'&&scan.r===100&&oe>=4&&typeof award==='function'&&!(st.g&&st.g.scanChal)){award('scanChal',true)}
+  const cm=document.getElementById('chalMsg');if(cm){const won=st.g&&st.g.scanChal;cm.textContent=won?'Found it: a window with cases at least 4 times expected. It sits on Tap 2.':(scan.c==='custom'?(scan.r!==100?'Set the radius to 100 m for the challenge.':'This spot: '+oe.toFixed(2)+' times expected. Keep looking.'):'Not found yet.');cm.className='verdict '+(won?'r':'');document.getElementById('chalTries').textContent=tries?tries+' window'+(tries>1?'s':'')+' placed':''}
+}
+function renderBands(){
+  const B=[[0,100],[100,200],[200,300],[300,9999]].map(([a,b])=>{const s=HH.filter(h=>{const d=dist(h.x,h.y,380,260);return d>=a&&d<b});const p=s.reduce((x,h)=>x+h.p,0),c=s.reduce((x,h)=>x+h.c.length,0);return {l:b>999?'Over 300 m':a+'–'+b+' m',p,c,r:c/p*1000}});
+  const mx=Math.max(...B.map(b=>b.r));
+  $('#bands').innerHTML='<div class="bars">'+B.map(b=>'<div class="bar"><span class="bl">'+b.l+'</span><span class="bt"><i style="width:'+(b.r/mx*100)+'%"></i></span><span class="bv">'+b.r.toFixed(1)+'</span><span class="bn">'+b.c+' of '+b.p.toLocaleString('en-IN')+'</span></div>').join('')+'</div><p class="small">Attack rate per 1,000 people, by distance of home from Tap 2.</p>';
+}
+function renderCC(){
+  const done=!!st.ans.q8a;
+  $('#cc').innerHTML='<thead><tr><th>Exposure (5 days before onset)</th><th class="n">Cases exposed (of 40)</th><th class="n">Controls exposed (of 80)</th><th class="n">OR (95% CI)</th></tr></thead><tbody>'+
+  '<tr><td>Drank water from Tap 2</td><td class="n">32</td><td class="n">18</td><td class="n">'+(done?'13.8 (5.4–35.2)':'?')+'</td></tr>'+
+  '<tr><td>Ate street food at the market</td><td class="n">14</td><td class="n">25</td><td class="n">'+(st.g&&st.g.gMkt&&st.g.gMkt.ok?'1.18 (0.53–2.63)':'?')+'</td></tr></tbody>';
+}
+
+// epi curve
+const cs=$('#curveSvg');
+const byDay={};HH.forEach(h=>h.c.forEach(d=>byDay[d]=(byDay[d]||0)+1));
+function drawCurve(){
+  const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;
+  const mL=34,mR=10,mT=22,mB=40,n=14,bw=(W-mL-mR)/n,mx=24,yb=H-mB,sc=(yb-mT)/mx;
+  let s='';
+  for(let v=0;v<=mx;v+=6){const y=yb-v*sc;s+='<line x1="'+mL+'" x2="'+(W-mR)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(mL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="13" fill="var(--mute)">'+v+'</text>'}
+  for(let d=1;d<=n;d++){const v=byDay[d]||0,x=mL+(d-1)*bw;
+    if(v)s+='<rect x="'+(x+2)+'" y="'+(yb-v*sc)+'" width="'+(bw-4)+'" height="'+v*sc+'" fill="var(--c1)"/><text x="'+(x+bw/2)+'" y="'+(yb-v*sc-5)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+v+'</text>';
+    if(W>=520||d%2)s+='<text x="'+(x+bw/2)+'" y="'+(yb+18)+'" text-anchor="middle" font-size="13" fill="var(--mute)">'+d+'</text>'}
+  const xc=mL+7*bw;s+='<line x1="'+xc+'" x2="'+xc+'" y1="'+mT+'" y2="'+yb+'" stroke="var(--c4)" stroke-width="2" stroke-dasharray="5 4"/><text x="'+(xc+5)+'" y="'+(mT+10)+'" font-size="13" fill="var(--c4)">Tap 2 closed</text>';
+  s+='<text x="'+(mL+(W-mL-mR)/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="13" fill="var(--mute)">Date of onset, July</text>';
+  cs.innerHTML=s;
+}
+const roC=new ResizeObserver(drawCurve);roC.observe(cs);
+
+function updFile(){
+  const s=st.seen;
+  $('#fCases').textContent=s>=2?TC:22;$('#fDeaths').textContent=s>=2?1:0;$('#fScore').textContent=st.score+'/'+maxScoreF();
+  $('#fAgent').textContent=s>=8?'Vibrio cholerae O1 Ogawa':'Cholera rapid test positive';
+  $('#fHyp').textContent=s>=8?'Tap 2: contaminated by a leaking joint under the drain':s>=6?'Within 100 m of Tap 2 (4.7 times expected)':s>=5?'Blocks B and E, either side of Tap 2':s>=4?'Centre of the ward?':'Not yet located';
+  const notes=['22 cases at the Urban PHC in two days.','Outbreak confirmed against the baseline.','House-to-house search: 123 cases, 1 death.','Onsets 1–13 July, peak on 5 July.','Spot map drawn with GPS points.','Attack rates by block calculated.','Scan windows compared.','Risk falls with distance from Tap 2.','Tap 2 water contaminated; V. cholerae confirmed.','Tap 2 closed; pipe repaired; chlorination restored.','Situation report ready.'];
+  $('#fNote').textContent=notes[Math.min(st.cur,10)];
+  [...$('#route').children].forEach((b,i)=>{b.classList.toggle('cur',i===st.cur);b.classList.toggle('done',i<st.seen&&i!==st.cur)});
+}
+function sitrep(){
+  return 'SITUATION REPORT: Acute watery diarrhoea (cholera), Ward 14, Haripur Municipality\nDate: 14 July · Prepared by: District Epidemiologist\n\n'+
+  'Signal: 6 July, 22 ADD cases in two days at the Urban PHC against a baseline of 2–3 a week; cholera rapid test positive.\n\n'+
+  'Descriptive: '+TC+' cases, 1 death (CFR 0.8%), ward attack rate '+(RATE*1000).toFixed(1)+' per 1,000. Onsets 1–13 July, peak 5 July: continuing common source. Highest block rates in Blocks E (38.9) and B (37.8); Block D had the most cases (51) but a rate of 21.6.\n\n'+
+  'Spatial analysis: a 100 m window around Tap 2 held 24 cases against 5.1 expected (O/E 4.7, RR 5.6). Attack rate fell from 121 per 1,000 within 100 m of Tap 2 to 11 beyond 300 m. Shanti Colony (own borewell), 60 m from Tap 2, had no cases. Four cases in Nayapara were children at the school supplied by Tap 2.\n\n'+
+  'Analytical: case-control study, 40 cases and 80 controls. Drinking Tap 2 water OR 13.8 (95% CI 5.4–35.2); market street food OR 1.18 (0.53–2.63).\n\n'+
+  'Laboratory and environment: V. cholerae O1 Ogawa in 6 of 8 rectal swabs. Residual chlorine 0.0 mg/L at Tap 2 (0.3–0.4 at Taps 1 and 3); H2S test positive. Corroded joint under the storm drain 15 m from Tap 2; intermittent supply allowing back-siphonage.\n\n'+
+  'Actions: Tap 2 closed 8 July, tanker supply; joint repaired and pipe rerouted; line flushed and super-chlorinated; daily residual chlorine testing; ORS depots and treatment corner; chlorine tablets and hygiene messages.\n\n'+
+  'Recommendations: continue daily surveillance until 10 days after the last case; map pipe and drain crossings across the municipality; move towards continuous pressurised supply; report weekly through IHIP.';
+}
+function finalScore(){$('#finalScore').textContent=st.score+' / '+maxScoreF();const p=st.score/maxScoreF();$('#finalNote').textContent=p>=.85?'Excellent spatial reasoning.':p>=.6?'Sound work; review the steps marked in red.':'Worth a second run: revisit the facilitator notes.'}
+
+function go(n,push){
+  n=Math.max(0,Math.min(N-1,n));st.cur=n;if(n>st.seen)st.seen=n;save();
+  document.querySelectorAll('main section').forEach((s,i)=>s.classList.toggle('on',i===n));
+  if(n===3)drawCurve();
+  Object.values(maps).forEach(drawMap);
+  if(n===10){if(!$('#sitrep').dataset.ed)$('#sitrep').textContent=sitrep();finalScore()}
+  updFile();
+  if(push!==false&&location.hash!=='#step-'+n)history.replaceState(null,'','#step-'+n);
+  const r=$('#route').children[n];if(r)r.scrollIntoView({block:'nearest',inline:'nearest'});
+  window.scrollTo({top:n?document.querySelector('.wrap').offsetTop-10:0});
+}
+
+
+const G={
+gFlow:{type:'order',seed:4,t:'Put the spatial investigation workflow in order.',hint:'Drag the rows, or use the arrows.',items:['Agree a working case definition','Record home, school or workplace, and water source for each case','Fix each home with a GPS point','Plot a spot map of cases','Add the population at risk and calculate rates by area','Scan for clusters and test whether they could be chance','Confirm with analytical, laboratory and environmental studies'],why:'Map first, then add denominators, then look for clusters, then test. A cluster is a hypothesis until other evidence confirms it.'},
+gSource:{type:'hot',svg:'#m4 svg',t:'Map game: click where you think the source of infection is.',hint:'Use the layers. Think about where cases bunch beyond what the housing explains.',judge:(px,py,W,H)=>{const k=Math.min(W/800,H/600),ox=(W-800*k)/2,oy=(H-600*k)/2,mx=(px-ox)/k,my=(py-oy)/k,d=Math.hypot(mx-380,my-260);
+  return d<=80?{ok:true,msg:'Good eye: about '+Math.round(d)+' m from Tap 2, where the pipe crosses the drain. Now test it with rates.'}:{ok:false,msg:'About '+Math.round(d)+' m from the most likely source. Switch on households and look again at the centre of the ward.'}}},
+gRateE:{type:'num',t:'Calculate the attack rate for Block E (School Lane): 35 cases among 899 people.',unit:'per 1,000',ans:38.9,tol:0.15,why:'35 ÷ 899 × 1,000 = 38.9 per 1,000, the highest of the five blocks.'},
+gColony:{type:'num',t:'If Shanti Colony’s 96 residents had the same risk as people within 100 m of Tap 2 (121.2 per 1,000), how many cases would you expect there?',hint:'One decimal place.',ans:11.6,tol:0.15,why:'96 × 121.2 ÷ 1,000 = 11.6 cases expected; 0 were seen. That gap is the evidence.'},
+gMkt:{type:'num',t:'Calculate the odds ratio for street food at the market: 14 of 40 cases and 25 of 80 controls ate it.',hint:'Two decimal places.',ans:1.18,tol:0.015,why:'a = 14, b = 26, c = 25, d = 55. OR = (14 × 55) ÷ (26 × 25) = 770 ÷ 650 = 1.18; 95% CI 0.53 to 2.63 includes 1.',after:()=>renderCC()},
+gCtrl:{type:'sort',seed:6,t:'Sort the measures into a response plan.',bins:['Fix the source','Treat cases','Protect households','Not recommended'],items:[['Close Tap 2 and send water tankers',0],['Repair the joint and reroute the pipe',0],['Super-chlorinate and test residual chlorine daily',0],['ORS depots and IV fluids for severe cases',1],['Zinc for children with diarrhoea',1],['Chlorine tablets or boiling at home',2],['Hand-washing and safe food messages',2],['Mass antibiotic prophylaxis for the ward',3],['Close all street food stalls permanently',3]],why:'Fix the source first, treat promptly to keep deaths down, and protect households until the supply is safe.'},
+gSprint:{type:'sprint',secs:60,pass:6,t:'Lightning round: cholera and spatial epidemiology.',items:[
+ ['Most people infected with Vibrio cholerae have no or mild symptoms.',true,'Many carriers shed the organism without illness.'],
+ ['Most cholera patients can be treated with ORS alone.',true,'Only severe dehydration needs IV fluids.'],
+ ['Mass antibiotic prophylaxis is recommended for the whole community.',false,'It is not recommended; it drives resistance.'],
+ ['Free residual chlorine at the tap should be at least 0.2 mg/L.',true,'The minimum at the consumer end under IS 10500.'],
+ ['A spot map alone shows where risk is highest.',false,'It shows counts; you need rates.'],
+ ['Cholera’s incubation period can be as short as 12 hours.',true,'It ranges from about 12 hours to 5 days.'],
+ ['Bringing water to a rolling boil for 1 minute makes it safe from cholera.',true,'Boiling kills Vibrio cholerae.'],
+ ['Closing a contaminated source always ends an outbreak at once.',false,'Read it against the epidemic curve; cases may already be falling.']]}
+};
+// ---------- mini-games engine (shared by both case studies) ----------
+// relies on: st (with st.g), save(), updFile(), $, G (config)
+st.g=st.g||{};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function award(id,ok,extra){
+  const g=st.g[id];
+  if(!g){st.g[id]={ok,...(extra||{})};if(ok)st.score++}
+  else Object.assign(g,extra||{},{ok:g.ok||ok});
+  save();updFile();
+}
+const shuffle=(a,seed)=>{let s=seed||7;const r=()=>(s=s*16807%2147483647)/2147483647;const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+function head(g,kind){return '<p class="gk">'+kind+'</p><p class="qt">'+g.t+'</p>'+(g.hint?'<p class="small" style="margin:-4px 0 10px">'+g.hint+'</p>':'')}
+
+// ORDER: drag rows or use arrows
+function gOrder(id,el,g){
+  let cur=st.g[id]&&st.g[id].cur||shuffle(g.items.map((_,i)=>i),g.seed);
+  const draw=(checked)=>{
+    el.innerHTML=head(g,'Sequence game')+'<ol class="ord">'+cur.map((ix,pos)=>{const okp=checked?ix===pos:null;
+      return '<li draggable="'+!checked+'" data-pos="'+pos+'" class="'+(okp===true?'gr':okp===false?'gw':'')+'"><span class="grip" aria-hidden="true">⋮⋮</span><span class="ot">'+g.items[ix]+'</span>'+(checked?'':'<span class="mv"><button type="button" class="ib" data-up="'+pos+'" aria-label="Move up">↑</button><button type="button" class="ib" data-dn="'+pos+'" aria-label="Move down">↓</button></span>')+'</li>'}).join('')+'</ol>'+
+      '<div class="row">'+(checked?'<button type="button" class="btn sec" data-again>Try again</button>':'<button type="button" class="btn" data-chk>Check order</button>')+'</div><div class="verdict" aria-live="polite"></div>'+(checked?'<div class="why">'+g.why+'</div>':'');
+    if(checked){const n=cur.filter((ix,p)=>ix===p).length,v=el.querySelector('.verdict');v.textContent=n===cur.length?'Perfect order.':n+' of '+cur.length+' in the right place. Green rows are correct.';v.className='verdict '+(n===cur.length?'r':'w')}
+    let from=null;
+    el.querySelectorAll('li[draggable=true]').forEach(li=>{
+      li.addEventListener('dragstart',e=>{from=+li.dataset.pos;li.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',from)}catch(_){}});
+      li.addEventListener('dragend',()=>li.classList.remove('drag'));
+      li.addEventListener('dragover',e=>{e.preventDefault();li.classList.add('over')});
+      li.addEventListener('dragleave',()=>li.classList.remove('over'));
+      li.addEventListener('drop',e=>{e.preventDefault();const to=+li.dataset.pos;if(from===null||from===to)return;const [m]=cur.splice(from,1);cur.splice(to,0,m);draw(false)});
+    });
+    el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const p=+b.dataset.up;if(p>0){[cur[p-1],cur[p]]=[cur[p],cur[p-1]];draw(false);el.querySelector('[data-up="'+(p-1)+'"]')?.focus()}});
+    el.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const p=+b.dataset.dn;if(p<cur.length-1){[cur[p+1],cur[p]]=[cur[p],cur[p+1]];draw(false);el.querySelector('[data-dn="'+(p+1)+'"]')?.focus()}});
+    const c=el.querySelector('[data-chk]');if(c)c.onclick=()=>{award(id,cur.every((ix,p)=>ix===p),{cur:cur.slice(),checked:1});draw(true)};
+    const a=el.querySelector('[data-again]');if(a)a.onclick=()=>{cur=shuffle(cur,Date.now()%9973+1);if(st.g[id])st.g[id].checked=0;draw(false)};
+  };
+  draw(!!(st.g[id]&&st.g[id].checked));
+}
+
+// SORT: tap a card then a bin, or drag a card onto a bin
+function gSort(id,el,g){
+  let place=st.g[id]&&st.g[id].place||{};let sel=null;
+  const order=shuffle(g.items.map((_,i)=>i),g.seed||11);
+  const draw=(checked)=>{
+    const card=i=>{const it=g.items[i],b=place[i];const res=checked?(b===it[1]?'gr':'gw'):'';return '<button type="button" class="chip '+res+(sel===i?' sel':'')+'" draggable="'+!checked+'" data-ci="'+i+'"'+(checked?' disabled':'')+'>'+it[0]+(checked&&b!==it[1]?'<small>belongs in: '+g.bins[it[1]]+'</small>':'')+'</button>'};
+    el.innerHTML=head(g,'Sorting game')+'<p class="small">Tap a card, then tap a box. On a computer you can also drag.</p><div class="pool" data-bin="-1">'+order.filter(i=>place[i]===undefined).map(card).join('')+(order.some(i=>place[i]===undefined)?'':'<span class="small">All cards placed.</span>')+'</div>'+
+    '<div class="bins">'+g.bins.map((b,bi)=>'<div class="bin" data-bin="'+bi+'" tabindex="0" role="button" aria-label="Place in '+esc(b)+'"><b>'+b+'</b>'+order.filter(i=>place[i]===bi).map(card).join('')+'</div>').join('')+'</div>'+
+    '<div class="row">'+(checked?'<button type="button" class="btn sec" data-again>Try again</button>':'<button type="button" class="btn" data-chk'+(Object.keys(place).length<g.items.length?' disabled':'')+'>Check</button>')+'</div><div class="verdict" aria-live="polite"></div>'+(checked?'<div class="why">'+g.why+'</div>':'');
+    if(checked){const n=g.items.filter((it,i)=>place[i]===it[1]).length,v=el.querySelector('.verdict');v.textContent=n===g.items.length?'All sorted correctly.':n+' of '+g.items.length+' correct. Cards in red show where they belong.';v.className='verdict '+(n===g.items.length?'r':'w');return}
+    el.querySelectorAll('.chip').forEach(c=>{const i=+c.dataset.ci;
+      c.onclick=e=>{e.stopPropagation();const inBin=c.closest('.bin,.pool');if(sel!==null&&sel!==i&&inBin){const bi=+inBin.dataset.bin;if(bi<0)delete place[sel];else place[sel]=bi;sel=null}else sel=sel===i?null:i;draw(false)};
+      c.addEventListener('dragstart',e=>{sel=i;try{e.dataTransfer.setData('text/plain',i)}catch(_){}})});
+    el.querySelectorAll('[data-bin]').forEach(bx=>{const bi=+bx.dataset.bin;
+      const put=()=>{if(sel===null)return;if(bi<0)delete place[sel];else place[sel]=bi;sel=null;draw(false)};
+      bx.addEventListener('click',put);bx.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();put()}});
+      bx.addEventListener('dragover',e=>{e.preventDefault();bx.classList.add('over')});bx.addEventListener('dragleave',()=>bx.classList.remove('over'));
+      bx.addEventListener('drop',e=>{e.preventDefault();put()})});
+    const c=el.querySelector('[data-chk]');if(c)c.onclick=()=>{award(id,g.items.every((it,i)=>place[i]===it[1]),{place:{...place},checked:1});draw(true)};
+  };
+  el.addEventListener('click',e=>{if(e.target.closest('[data-again]')){place={};if(st.g[id])st.g[id].checked=0;draw(false)}});
+  draw(!!(st.g[id]&&st.g[id].checked));
+}
+
+// NUMERIC: type a value
+function gNum(id,el,g){
+  const s=st.g[id];
+  el.innerHTML=head(g,'Calculate')+'<div class="row" style="margin-top:0"><label for="'+id+'in" class="sr">Your answer</label><input type="number" inputmode="decimal" step="any" id="'+id+'in" style="width:9em" placeholder="Your answer"'+(s&&s.v!==undefined?' value="'+esc(s.v)+'"':'')+'><span class="unit">'+(g.unit||'')+'</span><button type="button" class="btn" data-chk>Check</button></div><div class="verdict" aria-live="polite"></div><div class="why" hidden>'+g.why+'</div>';
+  const show=(v)=>{const ok=Math.abs(v-g.ans)<=g.tol;const m=el.querySelector('.verdict');m.textContent=ok?'Correct: '+g.ans+(g.unit?' '+g.unit:'')+'.':'Not quite. '+(v<g.ans?'Too low.':'Too high.')+' Try again or read the working below.';m.className='verdict '+(ok?'r':'w');el.querySelector('.why').hidden=false;return ok};
+  el.querySelector('[data-chk]').onclick=()=>{const v=parseFloat(el.querySelector('input').value);if(isNaN(v)){const m=el.querySelector('.verdict');m.textContent='Enter a number first.';m.className='verdict w';return}award(id,show(v),{v});if(g.after)g.after()};
+  el.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter')el.querySelector('[data-chk]').click()});
+  if(s&&s.v!==undefined)show(s.v);
+}
+
+// HOTSPOT: click on a drawing; g.svg is the svg selector, g.judge(px,py,W,H) returns {ok,msg,mark:[x,y]}
+function gHot(id,el,g){
+  el.innerHTML=head(g,'Map game')+'<div class="verdict" aria-live="polite">'+(st.g[id]&&st.g[id].msg?esc(st.g[id].msg):'Click on the map above.')+'</div>';
+  if(st.g[id]&&st.g[id].msg)el.querySelector('.verdict').className='verdict '+(st.g[id].last?'r':'w');
+  const svg=document.querySelector(g.svg);
+  svg.style.cursor='crosshair';
+  if(svg.dataset.hot)return;svg.dataset.hot=1;
+  svg.addEventListener('click',e=>{if(g.when&&!g.when())return;const r=svg.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+    const res=g.judge(px,py,r.width,r.height);award(id,res.ok,{msg:res.msg,last:res.ok,mark:[px/r.width,py/r.height]});
+    const v=document.querySelector('[data-g="'+id+'"] .verdict');v.textContent=res.msg;v.className='verdict '+(res.ok?'r':'w');
+    let pin=svg.querySelector('.pin');if(!pin){pin=document.createElementNS('http://www.w3.org/2000/svg','g');pin.setAttribute('class','pin');svg.appendChild(pin)}
+    pin.innerHTML='<circle cx="'+px+'" cy="'+py+'" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="'+px+'" cy="'+py+'" r="2.5" fill="var(--ink)"/>';
+  });
+}
+
+// SPRINT: timed true/false
+function gSprint(id,el,g){
+  let i=0,score=0,t=g.secs,timer=null,log=[];
+  const items=g.items;
+  const intro=()=>{const b=st.g[id];el.innerHTML=head(g,'Lightning round')+'<p>'+items.length+' statements, '+g.secs+' seconds. Decide true or false as fast as you can.'+(b&&b.best!==undefined?' Your best: <b>'+b.best+' of '+items.length+'</b>.':'')+'</p><div class="row"><button type="button" class="btn" data-go-sprint>Start</button></div>';
+    el.querySelector('[data-go-sprint]').onclick=start};
+  const start=()=>{i=0;score=0;t=g.secs;log=[];timer=setInterval(()=>{t--;const c=el.querySelector('.clock');if(c)c.textContent=t+' s';if(c&&t<=10)c.classList.add('low');if(t<=0)end()},1000);card()};
+  const card=()=>{if(i>=items.length)return end();const it=items[i];
+    el.innerHTML='<div class="spr"><div class="sprtop"><span>Statement '+(i+1)+' of '+items.length+'</span><span class="clock'+(t<=10?' low':'')+'">'+t+' s</span></div><p class="sprq">'+it[0]+'</p><div class="row"><button type="button" class="btn tf" data-tf="1">True</button><button type="button" class="btn tf sec" data-tf="0">False</button></div></div>';
+    el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{const ans=b.dataset.tf==='1',ok=ans===it[1];if(ok)score++;log.push([i,ok]);i++;card()});
+    el.querySelector('[data-tf]').focus({preventScroll:true});
+  };
+  const end=()=>{clearInterval(timer);timer=null;
+    const prev=st.g[id];const best=Math.max(score,prev&&prev.best||0);
+    award(id,score>=g.pass,{best});
+    el.innerHTML=head(g,'Lightning round')+'<div class="res"><div class="big">'+score+' / '+items.length+'</div><div class="small">'+(score>=g.pass?'Passed (needed '+g.pass+').':'Needed '+g.pass+' to pass. Have another go.')+'</div></div>'+
+      '<ul class="k" style="margin-top:12px">'+items.map((it,k)=>{const L=log.find(x=>x[0]===k);return '<li><b class="'+(L?(L[1]?'okc':'badc'):'')+'">'+(L?(L[1]?'✓ ':'✗ '):'– ')+(it[1]?'True':'False')+':</b> '+it[0]+' <span class="small">'+it[2]+'</span></li>'}).join('')+'</ul><div class="row"><button type="button" class="btn sec" data-go-sprint>Play again</button></div>';
+    el.querySelector('[data-go-sprint]').onclick=start;
+  };
+  intro();
+}
+
+function renderGames(){
+  Object.entries(G).forEach(([id,g])=>{const el=document.querySelector('[data-g="'+id+'"]');if(!el)return;el.className='q game';
+    ({order:gOrder,sort:gSort,num:gNum,hot:gHot,sprint:gSprint})[g.type](id,el,g)});
+}
+
+$('#route').innerHTML=steps.map((s,i)=>'<button type="button" data-go="'+i+'"><span class="dot">'+(i||'i')+'</span><span class="lab">'+s+'</span></button>').join('');
+Object.keys(Q).forEach(renderQ);
+renderLay4();renderBlk();renderBands();renderCC();renderGames();renderScan();
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+  const s=e.target.closest('[data-sub]');if(s){submitQ(s.dataset.sub);return}
+  const r=e.target.closest('[data-retry]');if(r){retryQ(r.dataset.retry);return}
+  const l=e.target.closest('[data-lay]');if(l){lay4[l.dataset.lay]=!lay4[l.dataset.lay];renderLay4();drawMap(m4);return}
+  const f=e.target.closest('[data-m5]');if(f){m5.opt.fill=f.dataset.m5;document.querySelectorAll('[data-m5]').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));drawMap(m5);return}
+  const c=e.target.closest('[data-sc]');if(c){scan.c=c.dataset.sc;renderScan();return}
+  const rr=e.target.closest('[data-sr]');if(rr){scan.r=+rr.dataset.sr;renderScan();return}
+});
+$('#sitrep').addEventListener('input',()=>{$('#sitrep').dataset.ed=1});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#sitrep').innerText);$('#copyMsg').textContent='Copied.'}catch(e){$('#copyMsg').textContent='Copy blocked here; select the text and copy it.'}});
+$('#resetBtn').addEventListener('click',()=>{try{localStorage.removeItem('ward14')}catch(e){}history.replaceState(null,'','#step-0');location.reload()});
+const fromHash=()=>{const m=/^#step-(\d+)$/.exec(location.hash);return m?+m[1]:null};
+window.addEventListener('hashchange',()=>{const h=fromHash();if(h!==null&&h!==st.cur)go(h,false)});
+const h0=fromHash();go(h0!==null?h0:st.cur,false);
+}
+
+</script>
+</body>
+</html>
