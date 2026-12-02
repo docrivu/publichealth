@@ -10,3 +10,6 @@ public_html/bht/storage/*
 
 # POSH game leaderboard data (lives only on the server)
 public_html/tools/posh-data/leaderboard.json
+
+# Health Economics Challenge leaderboard data (lives only on the server)
+public_html/tools/heq-data/leaderboard.json

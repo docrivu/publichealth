@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Economics Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f1; --ink:#14231f; --muted:#5b6b66; --card:#ffffff; --line:#d9e2df;
+  --accent:#1f6f78; --accent-soft:#dcecee; --gold:#c98a12; --gold-soft:#fbefd6;
+  --ok:#2f7a5b; --ok-soft:#dcefe6; --bad:#b4442c; --bad-soft:#f7e1da;
+  --p0:#1f6f78; --p1:#7a4fb3; --p2:#c98a12; --p3:#b23a48;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;padding:14px 12px 60px;-webkit-tap-highlight-color:transparent}
+#app{width:100%;max-width:640px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px -18px rgba(20,35,31,.35);margin-bottom:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font:600 16px Inter,sans-serif;color:#fff;background:var(--ink);cursor:pointer;margin-top:10px;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.accent{background:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hero{text-align:center;padding:10px 6px 4px}
+.badge{width:72px;height:72px;margin:4px auto 14px;border-radius:22px;background:var(--accent);display:grid;place-items:center;color:#fff;font:800 30px Fraunces,serif;transform:rotate(-4deg);box-shadow:0 10px 24px -10px var(--accent)}
+.hero h1{font-size:30px;line-height:1.1;margin-bottom:8px}
+.hero p{color:var(--muted);line-height:1.5;font-size:15px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.rule{background:var(--accent-soft);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.4}
+.rule b{display:block;font:800 20px Fraunces,serif;color:var(--accent);margin-bottom:2px}
+.namecard label{font:700 19px Fraunces,serif;display:block;margin-bottom:10px}
+.namecard input,.ans input{width:100%;font:500 17px Inter,sans-serif;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.namecard input:focus,.ans input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+small{display:block;color:var(--muted);font-size:12.5px;margin-top:8px}
+small.err{color:var(--bad)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0 10px}
+.barrow{display:flex;align-items:center;gap:8px}
+.clock{font:800 22px Fraunces,serif;min-width:78px;padding:6px 12px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;font-variant-numeric:tabular-nums}
+.clock.warn{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.75}}
+.qn{font-weight:700;font-size:14px;color:var(--muted)}
+.tot{margin-left:auto;font:800 20px Fraunces,serif;font-variant-numeric:tabular-nums}
+.tot span{font:600 12px Inter;color:var(--muted)}
+.track{height:6px;background:var(--line);border-radius:9px;margin-top:9px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);transition:width .3s}
+
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:99px}
+.tag.type{color:var(--gold);background:var(--gold-soft)}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pts{font:800 17px Fraunces,serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:66px;text-align:right}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.dots i.used{background:var(--line)}
+.q{font:600 20px/1.35 Fraunces,serif;margin-bottom:6px}
+.hint{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;font:500 15.5px/1.35 Inter,sans-serif;color:var(--ink);cursor:pointer;margin-bottom:9px;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.good .k{background:var(--ok);color:#fff}
+.opt.badx{border-color:var(--bad);background:var(--bad-soft);opacity:.75}
+.opt.badx .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+
+.ans{display:flex;gap:8px;align-items:center}
+.ans .unit{font-weight:700;color:var(--muted)}
+.ans .btn{width:auto;margin:0;padding:14px 18px}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mb{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font:500 14px/1.3 Inter,sans-serif;color:var(--ink);cursor:pointer;margin-bottom:8px;position:relative;min-height:46px}
+.mb.sel{border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,35,31,.12)}
+.mb[data-c]{padding-left:34px}
+.mb[data-c]::before{content:attr(data-n);position:absolute;left:9px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:6px;color:#fff;font:800 11px/18px Inter;text-align:center}
+.mb[data-c="0"]{border-color:var(--p0)}.mb[data-c="0"]::before{background:var(--p0)}
+.mb[data-c="1"]{border-color:var(--p1)}.mb[data-c="1"]::before{background:var(--p1)}
+.mb[data-c="2"]{border-color:var(--p2)}.mb[data-c="2"]::before{background:var(--p2)}
+.mb[data-c="3"]{border-color:var(--p3)}.mb[data-c="3"]::before{background:var(--p3)}
+.mb.lock{border-color:var(--ok)!important;background:var(--ok-soft);cursor:default}
+.mb.lock::before{background:var(--ok)!important}
+
+/* sort */
+.sitem{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.sitem p{font-size:14.5px;line-height:1.35;margin-bottom:8px}
+.bins{display:flex;gap:6px;flex-wrap:wrap}
+.bin{flex:1;min-width:90px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font:600 12.5px Inter;color:var(--muted);cursor:pointer}
+.bin.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sitem.lock{border-color:var(--ok);background:var(--ok-soft)}
+.sitem.lock .bin{cursor:default}
+.sitem.lock .bin.on{background:var(--ok);border-color:var(--ok)}
+
+/* order */
+.oi{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:8px;transition:transform .15s}
+.oi .n{font:800 18px Fraunces,serif;color:var(--accent);width:20px}
+.oi .t{flex:1;font-size:15px}
+.oi button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+.oi.good{border-color:var(--ok);background:var(--ok-soft)}
+
+.msg{min-height:22px;margin-top:10px;font-weight:600;font-size:14px;color:var(--bad)}
+.fb{border-radius:16px;padding:16px;margin-top:12px;animation:rise .25s}
+.fb.ok{background:var(--ok-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{font-size:22px;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)} .fb.no h3{color:var(--bad)}
+.fb p{font-size:14.5px;line-height:1.45}
+.fb .ansline{font-weight:700;margin-bottom:6px}
+.fb .calc{font-size:12.5px;color:var(--muted);margin-top:8px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.pop{position:fixed;left:50%;top:36%;transform:translateX(-50%);font:800 34px Fraunces,serif;color:var(--ok);pointer-events:none;opacity:0;z-index:80}
+.pop.go{animation:popup .9s ease-out}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
+
+/* results */
+.big{font:800 58px Fraunces,serif;line-height:1;text-align:center;color:var(--accent)}
+.bigsub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--accent-soft);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:800 20px Fraunces,serif}
+.stat span{font-size:11.5px;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:14px}
+.strip div{border-radius:9px;padding:6px 2px;text-align:center;font-size:11px;font-weight:700;background:var(--bad-soft);color:var(--bad)}
+.strip div.ok{background:var(--ok-soft);color:var(--ok)}
+.strip div small{display:block;margin:0;font-size:10px;color:inherit;opacity:.8}
+
+/* leaderboard */
+.lbhead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.lbhead h2{font-size:24px}
+.livedot{margin-left:auto;font-size:12px;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:6px}
+.livedot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.2s infinite}
+.board{list-style:none;margin-top:12px}
+.board li{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:7px;background:#fff}
+.board li.me{border-color:var(--accent);background:var(--accent-soft)}
+.board .rk{width:30px;text-align:center;font:800 17px Fraunces,serif;color:var(--muted)}
+.board .nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm small{display:inline;margin-left:6px;font-weight:500}
+.board .sc{font:800 18px Fraunces,serif;text-align:right}
+.board .sc small{margin:0;font:500 11.5px Inter;text-align:right}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.foot{text-align:center;font-size:13px;margin-top:18px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+@media (max-width:420px){.hero h1{font-size:26px}.q{font-size:18px}.stats{grid-template-columns:repeat(2,1fr)}.match{gap:8px}.mb{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="pop" id="pop"></div>
+<script>
+/* =====================================================================
+   Health Economics Challenge — rivubasu.com
+   25 challenges · 20 minutes · points fall with time taken and wrong tries
+   ===================================================================== */
+const TIME_LIMIT = 20 * 60;              // seconds for the whole quiz
+const TRY_FACTOR = [1, 0.6, 0.3];        // 1st try 100%, 2nd 60%, 3rd 30%
+const FAST = 15, SLOWEST = 0.3;          // full speed credit for 15 s, then falls to 30% by ~2 min
+const MAX_TRIES = {tf:1, mcq:2};         // other types get 3 tries
+const API = 'heq-leaderboard.php';       // sits next to this file on the server
+
+const Q = [
+ {t:'mcq', s:'Basics', q:'Economics, at its core, is the study of…',
+  o:['Scarcity and choice','Money and banking','Profit maximisation by firms','Government budgets'], a:0,
+  why:'Resources are scarce and wants are many, so choices must be made.'},
+ {t:'text', s:'Basics', q:'The benefits forgone by not using resources in their most valued alternative use are called ______ cost.',
+  a:['opportunity','opportunity cost'], show:'Opportunity cost',
+  why:'An economist’s cost is what you give up: immunisation vs liver transplant, defence vs health.'},
+ {t:'tf', s:'Basics', q:'Health care “need” and health care “demand” always mean the same thing.', a:1,
+  why:'Need is care that is effective in improving health; demand is what people want at given prices and income. People can demand care they do not need, and vice versa.'},
+ {t:'multi', s:'Market failure', q:'Select ALL the conditions of a truly competitive market.',
+  o:['Many sellers','Price known in advance','Homogeneous product','Easy entry and exit','Supplier-induced demand','Information asymmetry','A single seller sets the price'], a:[0,1,2,3],
+  show:'Many sellers · Price known in advance · Homogeneous product · Easy entry and exit',
+  why:'Supplier-induced demand and information asymmetry are reasons health markets FAIL these conditions.'},
+ {t:'num', s:'Market failure', q:'After public fee cuts, US physicians recouped about what share of their lost revenue by increasing volume (Yip, 1998)?',
+  a:70, tol:0, unit:'%', show:'About 70%',
+  why:'Physicians increased the volume of services: evidence of supplier-induced demand.'},
+ {t:'mcq', s:'Market failure', q:'Why do markets tend to undersupply immunisation campaigns and TB screening?',
+  o:['They have positive externalities','They are luxury goods','Demand for them is perfectly inelastic','They are too cheap to produce'], a:0,
+  why:'Benefits spill over to people who do not pay, so collective (tax-funded) action is usually needed.'},
+ {t:'match', s:'Financing', q:'OECD taxonomy: match each mechanism to its features.',
+  L:['Out-of-pocket payment','Medical savings account','Spontaneous charity','Health insurance'],
+  R:['No prepayment, no pooling','Prepayment, no pooling','Pooling, no prepayment','Prepayment AND pooling'],
+  why:'Only health insurance both collects money in advance and pools risk across people.'},
+ {t:'match', s:'Health systems', q:'Match each health system model to its description.',
+  L:['Bismarck (Germany, 1883)','Semashko (USSR, 1918)','Beveridge (UK, 1948)'],
+  R:['Employer + employee contributions to sickness funds','Centralised state budget, no free choice of doctor','National Health Service funded by the state'],
+  why:'Bismarck = social insurance; Semashko = centralised communist model; Beveridge = tax-funded NHS.'},
+ {t:'mcq', s:'Insurance', q:'By the law of large numbers, as an insured group gets larger…',
+  o:['The group’s average illness rate converges to the probability of illness','Each member’s premium must rise','Moral hazard disappears','Adverse selection increases'], a:0,
+  why:'Risk becomes predictable for the group, which is what makes pooling work.'},
+ {t:'match', s:'Demand for insurance', q:'Match each economist to their idea about why people buy insurance.',
+  L:['Friedman & Savage (1948)','Kahneman & Tversky','Kenneth Arrow (1963)','John Nyman (2003)'],
+  R:['Prefer a certain loss to an uncertain one','Prospect theory: prefer an uncertain loss','Case for insurance is “overwhelming”','Access motive: reach unaffordable care'],
+  why:'Nyman’s access motive is the newest theory; Kahneman & Tversky argue the opposite of Friedman & Savage.'},
+ {t:'text', s:'Insurance', q:'Complete the supply-side formula: Premium = risk premium + loading fee + ______',
+  a:['profit','profits'], show:'Profits',
+  why:'The risk premium (actuarially fair rate) is the expected loss; loading and profit sit on top. Under perfect competition expected profit tends to zero.'},
+ {t:'sort', s:'Selection & moral hazard', q:'Sort each situation into the right problem.',
+  B:['Adverse selection','Cream selection','Moral hazard'],
+  I:[['A smoker with heart disease rushes to buy cover',0],['People expecting big bills buy more insurance',0],
+     ['An insurer refuses people with diabetes',1],['An insurer advertises only at gyms and marathons',1],
+     ['An insured patient sees a doctor for every minor cold',2],['A hospital orders extra tests because the insurer pays',2]],
+  why:'Adverse selection: high-risk people sign up. Cream selection: insurers pick the healthy. Moral hazard: more use (or provision) because someone else pays.'},
+ {t:'text', s:'Selection', q:'Surname of the economist who wrote “The Market for ‘Lemons’” (1970) on adverse selection?',
+  a:['akerlof','george akerlof','george a akerlof','george a. akerlof','g akerlof','g. akerlof'], show:'George Akerlof',
+  why:'Quality uncertainty can make a market unravel. In insurance, high risks drive out low risks.'},
+ {t:'multi', s:'Moral hazard', q:'Select ALL methods used to counteract moral hazard.',
+  o:['Co-insurance','Deductibles','Gatekeeping','DRG-based provider payment','No-claim bonus','Open enrolment','Community-rated premiums'], a:[0,1,2,3,4],
+  show:'Co-insurance · Deductibles · Gatekeeping · DRG-based payment · No-claim bonus',
+  why:'Open enrolment and community rating tackle SELECTION, not moral hazard.'},
+ {t:'tf', s:'Moral hazard', q:'Under co-insurance, the patient pays a fixed amount of the bill first.', a:1,
+  why:'False: that is a deductible. Under co-insurance the patient pays a percentage of the bill.'},
+ {t:'mcq', s:'Moral hazard', q:'What did the RAND Health Insurance Experiment (1970s) find about cost sharing?',
+  o:['It reduced the number of episodes of treatment','It increased the use of care','It had no effect on use','It affected only hospital admissions'], a:0,
+  why:'With 5,809 enrollees across six US sites, higher cost sharing meant fewer episodes of care.'},
+ {t:'sort', s:'Costs', q:'For a hospital, is each cost fixed or variable?',
+  B:['Fixed','Variable'],
+  I:[['Hospital building',0],['X-ray machine',0],['Salaried supervisor',0],
+     ['Drugs dispensed',1],['Brochures given to clients',1],['Surgeon paid per procedure',1]],
+  why:'Fixed costs do not change with the level of output; variable costs do.'},
+ {t:'num', s:'Costs', q:'An ANM earns Rs 1,10,000 a year: 40% family planning, 30% ANC, 20% curative care, 10% MIS. How much of her salary is allocated to ANC?',
+  a:33000, tol:0, unit:'Rs', show:'Rs 33,000',
+  why:'Joint cost allocation: 30% × 1,10,000 = 33,000.'},
+ {t:'order', s:'Costs', q:'Put the steps for moving from inputs to costs in order.',
+  I:['Identify the inputs','Measure them','Value them','Multiply each input by its unit cost','Sum up'],
+  why:'Identify → measure → value → multiply → sum.'},
+ {t:'match', s:'Indirect costs', q:'Match each method of valuing indirect costs to what it measures.',
+  L:['Human capital method','Friction cost method','Willingness to pay'],
+  R:['Lost earnings of the patient or carer','Production lost only until the worker is replaced','What people would pay to cut illness or risk'],
+  why:'Human capital can undervalue lower earners; friction cost gives lower estimates; WTP usually the highest.'},
+ {t:'match', s:'Provider payment', q:'Match each provider payment method to its typical problem.',
+  L:['Fee-for-service','Capitation','Case-based (DRG)','Global budget'],
+  R:['Supplier-induced demand','Under-provision of care','Coding bias and case selection','Spending capped in advance'],
+  why:'Each method creates different incentives. Paying per service rewards volume; paying per head rewards doing less.'},
+ {t:'match', s:'Economic evaluation', q:'Match each type of economic evaluation to how it measures outcomes.',
+  L:['Cost-minimisation','Cost-effectiveness','Cost-utility','Cost-benefit'],
+  R:['Outcomes identical, so compare costs only','Natural units (life-years, cases cured)','QALYs or DALYs','Money'],
+  why:'All four measure costs in money. They differ in how they measure consequences.'},
+ {t:'num', s:'Economic evaluation', q:'At a 10% discount rate, what is the present value of Rs 300 received one year from now? (2 decimals)',
+  a:272.73, tol:0.6, unit:'Rs', show:'Rs 272.73',
+  why:'PV = 300 ÷ (1 + 0.10)¹ = 272.73. Discounting is the inverse of compound interest.'},
+ {t:'mcq', s:'Equity', q:'Horizontal equity in health care means…',
+  o:['People in equal need are treated the same','People in greater need are treated more favourably','Everyone gets equal spending per head','Everyone pays the same premium'], a:0,
+  why:'Vertical equity is the second option: unequal treatment for unequal need.'},
+ {t:'num', s:'Equity', q:'Mean health score μ = 80 and extended concentration index C(v) = 0.10. What is the achievement index I(v) = μ[1 − C(v)]?',
+  a:72, tol:0.1, unit:'', show:'72',
+  why:'80 × (1 − 0.10) = 72. An inequality-adjusted average falls as pro-rich inequality rises.'},
+];
+const TYPE_LABEL = {mcq:'Pick one', tf:'True or false', text:'Type the answer', num:'Calculate', multi:'Pick all that apply', match:'Match the pairs', sort:'Sort them', order:'Put in order'};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+               set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+               del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const newId = () => {const a=new Uint8Array(12);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0));return [...a].map(b=>b.toString(16).padStart(2,'0')).join('');};
+const shuffle = a => {a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const mmss = s => {s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const now = () => Date.now();
+const maxTries = q => MAX_TRIES[q.t] || 3;
+const speed = t => t <= FAST ? 1 : Math.max(SLOWEST, 1 - (t - FAST) / 150);
+const worth = (wrong, t) => Math.round(100 * TRY_FACTOR[Math.min(wrong, 2)] * speed(t));
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function pop(txt){const p=$('#pop');p.textContent=txt;p.classList.remove('go');void p.offsetWidth;p.classList.add('go');}
+
+/* ---------- player & run state ---------- */
+let player = store.get('heq-player', null);
+let run = null;          // {start, qi, qStart, wrong, res:[{pts,ok,tries,t}], end}
+let tick = null, boardTimer = null;
+const runKey = () => 'heq-run-' + player.id;
+const saveRun = () => store.set(runKey(), run);
+const elapsed = () => (Math.min(now(), run.end || now()) - run.start) / 1000;
+const timeLeft = () => TIME_LIMIT - elapsed();
+
+/* ---------- leaderboard I/O ---------- */
+let sharedBoard = null;
+async function boardTop(){
+  try{
+    const r = await fetch(API + '?action=top' + (player ? '&id=' + player.id : ''), {cache:'no-store'});
+    const j = await r.json(); if(!r.ok || !Array.isArray(j.entries)) throw 0;
+    sharedBoard = true; return j;
+  }catch(e){
+    sharedBoard = false;
+    const rows = Object.values(store.get('heq-local-board', {})).sort(rankSort);
+    return {entries: rows.slice(0,100).map((r,k)=>({...r, rank:k+1, me: player && r.id===player.id}))};
+  }
+}
+const rankSort = (a,b) => b.score-a.score || a.seconds-b.seconds || a.at-b.at;
+async function boardSubmit(r){
+  const body = {id:player.id, name:player.name, ...r};
+  try{
+    const x = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const j = await x.json(); if(!x.ok || !j.ok) throw new Error(j.error || 'failed');
+    sharedBoard = true; return j;
+  }catch(e){
+    sharedBoard = false;
+    const b = store.get('heq-local-board', {});
+    const counted = !b[player.id];
+    if(counted) b[player.id] = {id:player.id, name:player.name, ...r, at:now()};
+    store.set('heq-local-board', b);
+    const rows = Object.values(b).sort(rankSort);
+    return {ok:true, counted, rank: rows.findIndex(x=>x.id===player.id)+1, score:b[player.id].score, players:rows.length};
+  }
+}
+
+/* ---------- intro ---------- */
+function intro(){
+  stopTimers();
+  const saved = player && store.get(runKey(), null);
+  const resumable = saved && !saved.done && (TIME_LIMIT - (now()-saved.start)/1000) > 0;
+  app.innerHTML = `
+   <div class="card">
+    <div class="hero"><div class="badge">₹</div><h1>Health Economics Challenge</h1>
+     <p>25 challenges on costs, financing, insurance, market failure, economic evaluation and equity. You have 20 minutes.</p></div>
+    <div class="rules">
+     <div class="rule"><b>20:00</b>One clock for the whole quiz. When it hits zero, the quiz ends.</div>
+     <div class="rule"><b>⚡ Speed</b>Full points if you answer within 15 s. After that, the points drop every second.</div>
+     <div class="rule"><b>🎯 Tries</b>2nd try earns 60%, 3rd try 30%. True/false gets one try, multiple choice two.</div>
+     <div class="rule"><b>🏆 Board</b>Your first finished run goes on the leaderboard. Ties go to the faster player.</div>
+    </div>
+   </div>
+   <form class="card namecard" id="nf">
+     <label for="nm">Your name</label>
+     <input id="nm" maxlength="24" autocomplete="name" placeholder="Type your name" value="${player?esc(player.name):''}">
+     <small id="nerr">This name appears on the public leaderboard.</small>
+     ${resumable ? `<button class="btn accent" type="button" id="resume">Resume my quiz (${mmss(TIME_LIMIT-(now()-saved.start)/1000)} left) →</button>` : ''}
+     <button class="btn ${resumable?'ghost':'accent'}" type="submit">${resumable?'Start over':'Start the clock'} →</button>
+     <button class="btn ghost" type="button" id="lbb">🏆 View leaderboard</button>
+   </form>
+   <div class="foot"><a href="https://rivubasu.com/games-2/">← More learning games on rivubasu.com</a></div>`;
+  $('#lbb').onclick = () => leaderboard();
+  if(resumable) $('#resume').onclick = () => { run = saved; startTimer(); render(); };
+  const nm = $('#nm'); if(!resumable) nm.focus();
+  $('#nf').onsubmit = e => {
+    e.preventDefault();
+    const v = nm.value.replace(/\s+/g,' ').trim();
+    if(v.length<2 || !/^[\p{L}\p{M}\p{N} .'-]+$/u.test(v)){
+      $('#nerr').textContent='Use 2–24 letters, numbers, spaces, dots, hyphens or apostrophes.'; $('#nerr').classList.add('err'); shake(nm); return;}
+    if(!player || player.name.toLowerCase()!==v.toLowerCase()) player = {id:newId(), name:v};
+    else player.name = v;
+    store.set('heq-player', player);
+    run = {start:now(), qi:0, qStart:now(), wrong:0, res:[], done:false};
+    saveRun(); startTimer(); render();
+  };
+}
+
+/* ---------- timer ---------- */
+function stopTimers(){ clearInterval(tick); clearInterval(boardTimer); tick = boardTimer = null; }
+function startTimer(){
+  stopTimers();
+  tick = setInterval(() => {
+    const left = timeLeft();
+    const c = $('#clock'); if(c){ c.textContent = mmss(left); c.classList.toggle('warn', left <= 60); }
+    if(left <= 0){ finish(true); return; }
+    if(!answered){ const p = $('#pts'); if(p) p.textContent = worth(run.wrong, (now()-run.qStart)/1000) + ' pts'; }
+  }, 250);
+}
+
+/* ---------- question screen ---------- */
+let answered = false, ui = {};
+function render(){
+  if(run.res.length > run.qi){ run.qi = run.res.length; run.qStart = now(); run.wrong = 0; saveRun(); } // resumed after answering
+  if(run.qi >= Q.length) return finish(false);
+  answered = false;
+  const q = Q[run.qi], total = run.res.reduce((a,r)=>a+r.pts,0);
+  app.innerHTML = `
+   <div class="bar"><div class="barrow">
+     <div class="clock" id="clock">${mmss(timeLeft())}</div>
+     <div class="qn">Q ${run.qi+1} / ${Q.length}</div>
+     <div class="tot">${total} <span>pts</span></div></div>
+     <div class="track"><i style="width:${run.qi/Q.length*100}%"></i></div></div>
+   <div class="card" id="qc">
+     <div class="qhead"><span class="tag">${esc(q.s)}</span><span class="tag type">${TYPE_LABEL[q.t]}</span>
+       <div class="live"><div class="dots" id="dots"></div><div class="pts" id="pts">${worth(run.wrong,(now()-run.qStart)/1000)} pts</div></div></div>
+     <div class="q">${esc(q.q)}</div>
+     <div class="hint" id="hint"></div>
+     <div id="body"></div>
+     <div class="msg" id="msg"></div>
+     <div id="fb"></div>
+   </div>`;
+  drawDots();
+  ({mcq:mcq, tf:mcq, text:typed, num:typed, multi:multi, match:match, sort:sortQ, order:order})[q.t](q);
+}
+function drawDots(){
+  const q = Q[run.qi], n = maxTries(q);
+  $('#dots').innerHTML = Array.from({length:n},(_,i)=>`<i class="${i<run.wrong?'used':''}"></i>`).join('');
+}
+/** A wrong attempt. Returns true when the question is now out of tries. */
+function miss(text){
+  run.wrong++; saveRun(); drawDots(); shake($('#qc'));
+  const left = maxTries(Q[run.qi]) - run.wrong;
+  if(left <= 0){ resolve(false); return true; }
+  $('#msg').textContent = (text ? text + ' ' : 'Not quite. ') + `${left} ${left===1?'try':'tries'} left, now worth ${Math.round(TRY_FACTOR[run.wrong]*100)}%.`;
+  return false;
+}
+function resolve(ok){
+  if(answered) return; answered = true;
+  const q = Q[run.qi], t = (now() - run.qStart) / 1000;
+  const pts = ok ? worth(run.wrong, t) : 0;
+  run.res.push({pts, ok, tries:run.wrong, t:Math.round(t)});
+  saveRun();
+  $('#msg').textContent = '';
+  $('#body').querySelectorAll('button,input').forEach(b => b.disabled = true);
+  const chk = $('#chk'); if(chk) chk.style.display = 'none';
+  const show = q.show || (q.o ? q.o[q.a] : q.t==='tf' ? ['True','False'][q.a] : q.t==='order' ? q.I.join(' → ') : '');
+  const calc = ok ? `${Math.round(t)} s · ${run.wrong? run.wrong+' wrong '+(run.wrong>1?'tries':'try')+' · ' : 'first try · '}${Math.round(TRY_FACTOR[run.wrong]*100)}% × speed ${Math.round(speed(t)*100)}%` : '';
+  if(ok) pop('+' + pts);
+  $('#fb').innerHTML = `<div class="fb ${ok?'ok':'no'}">
+     <h3>${ok ? (pts>=90?'⚡ ':'✓ ') + '+' + pts + ' points' : '✗ 0 points'}</h3>
+     ${(!ok || q.t==='tf') && show ? `<p class="ansline">Answer: ${esc(show)}</p>` : ''}
+     <p>${esc(q.why)}</p>${calc?`<p class="calc">${calc}</p>`:''}</div>
+     <button class="btn accent" id="next">${run.qi+1<Q.length?'Next question →':'See my result →'}</button>`;
+  $('#next').onclick = next; $('#next').focus();
+}
+function next(){ run.qi++; run.qStart = now(); run.wrong = 0; saveRun(); render(); window.scrollTo(0,0); }
+
+/* ---------- types ---------- */
+function mcq(q){
+  const opts = q.t==='tf' ? ['True','False'] : q.o;
+  const order = q.t==='tf' ? [0,1] : shuffle(opts.map((_,i)=>i));
+  $('#body').innerHTML = order.map((i,k)=>`<button class="opt" data-i="${i}"><span class="k">${q.t==='tf'?(i?'F':'T'):'ABCD'[k]}</span>${esc(opts[i])}</button>`).join('');
+  $('#body').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if(i === q.a){ b.classList.add('good'); resolve(true); return; }
+    b.classList.add('badx'); b.disabled = true;
+    if(miss()) $('#body').querySelector(`[data-i="${q.a}"]`).classList.add('good');
+  });
+}
+function typed(q){
+  const isNum = q.t==='num';
+  $('#hint').textContent = isNum ? 'Type a number and press Check.' : 'Type your answer. Spelling counts, capitals do not.';
+  $('#body').innerHTML = `<form class="ans" id="af">${isNum&&q.unit==='Rs'?'<span class="unit">Rs</span>':''}
+     <input id="ai" ${isNum?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${isNum?'Your answer':'Type here'}">
+     ${isNum&&q.unit&&q.unit!=='Rs'?`<span class="unit">${esc(q.unit)}</span>`:''}<button class="btn accent">Check</button></form>`;
+  const ai = $('#ai'); ai.focus();
+  $('#af').onsubmit = e => {
+    e.preventDefault(); if(answered) return;
+    const raw = ai.value.trim(); if(!raw){ shake(ai); return; }
+    if(isNum){
+      const v = parseFloat(raw.replace(/[,\s₹]|rs\.?/gi,''));
+      if(isNaN(v)){ $('#msg').textContent='Please type a number.'; return; }
+      if(Math.abs(v - q.a) <= q.tol){ resolve(true); return; }
+      if(!miss(v > q.a ? 'Too high.' : 'Too low.')) { ai.select(); }
+    } else {
+      const v = raw.toLowerCase().replace(/[“”"'’]/g,'').replace(/\s+/g,' ');
+      if(q.a.includes(v)){ resolve(true); return; }
+      if(!miss()) ai.select();
+    }
+  };
+}
+function multi(q){
+  $('#hint').textContent = 'Tap every correct option, then press Check.';
+  const order = shuffle(q.o.map((_,i)=>i)), sel = new Set();
+  $('#body').innerHTML = order.map(i=>`<button class="opt" data-i="${i}"><span class="k">✓</span>${esc(q.o[i])}</button>`).join('') +
+     `<button class="btn accent" id="chk">Check</button>`;
+  $('#body').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on');
+  });
+  $('#chk').onclick = () => {
+    if(!sel.size){ $('#msg').textContent='Pick at least one.'; return; }
+    const right = q.a.length === sel.size && q.a.every(i => sel.has(i));
+    if(right){ $('#body').querySelectorAll('.opt.on').forEach(b=>b.classList.add('good')); resolve(true); return; }
+    const hits = [...sel].filter(i=>q.a.includes(i)).length;
+    if(miss(`${hits} of your ${sel.size} picks are right, and the full set has ${q.a.length}.`))
+      $('#body').querySelectorAll('.opt').forEach(b=>{ if(q.a.includes(+b.dataset.i)) b.classList.add('good'); });
+  };
+}
+function match(q){
+  $('#hint').textContent = 'Tap an item on the left, then its partner on the right.';
+  const rOrder = shuffle(q.R.map((_,i)=>i));
+  ui = {sel:null, pair:Array(q.L.length).fill(null), lock:Array(q.L.length).fill(false)};
+  $('#body').innerHTML = `<div class="match">
+     <div class="mcol"><h4>Item</h4>${q.L.map((t,i)=>`<button class="mb" data-l="${i}">${esc(t)}</button>`).join('')}</div>
+     <div class="mcol"><h4>Partner</h4>${rOrder.map(j=>`<button class="mb" data-r="${j}">${esc(q.R[j])}</button>`).join('')}</div></div>
+     <button class="btn accent" id="chk" disabled>Check</button>`;
+  const paint = () => {
+    $('#body').querySelectorAll('[data-l]').forEach(b => {
+      const i = +b.dataset.l, p = ui.pair[i];
+      b.classList.toggle('sel', ui.sel===i); b.classList.toggle('lock', ui.lock[i]);
+      if(p===null){ delete b.dataset.c; delete b.dataset.n; } else { b.dataset.c = i%4; b.dataset.n = i+1; }
+    });
+    $('#body').querySelectorAll('[data-r]').forEach(b => {
+      const j = +b.dataset.r, i = ui.pair.indexOf(j);
+      b.classList.toggle('lock', i>=0 && ui.lock[i]);
+      if(i<0){ delete b.dataset.c; delete b.dataset.n; } else { b.dataset.c = i%4; b.dataset.n = i+1; }
+    });
+    $('#chk').disabled = ui.pair.includes(null);
+  };
+  $('#body').querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.l; if(ui.lock[i]) return;
+    ui.sel = i; paint();
+  });
+  $('#body').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    const j = +b.dataset.r, owner = ui.pair.indexOf(j);
+    if(owner>=0 && ui.lock[owner]) return;
+    if(ui.sel===null){ if(owner>=0){ ui.pair[owner]=null; paint(); } else $('#msg').textContent='Tap an item on the left first.'; return; }
+    if(owner>=0) ui.pair[owner] = null;
+    ui.pair[ui.sel] = j; $('#msg').textContent='';
+    const nextFree = ui.pair.findIndex((p,k)=>p===null && !ui.lock[k]);
+    ui.sel = nextFree>=0 ? nextFree : null; paint();
+  });
+  $('#chk').onclick = () => {
+    let wrong = 0;
+    ui.pair.forEach((j,i) => { if(j===i) ui.lock[i]=true; else { ui.pair[i]=null; wrong++; } });
+    ui.sel = ui.pair.findIndex(p=>p===null); if(ui.sel<0) ui.sel=null;
+    paint();
+    if(!wrong){ resolve(true); return; }
+    if(miss(`${wrong} ${wrong===1?'pair was':'pairs were'} wrong and ${wrong===1?'has':'have'} been cleared.`)){
+      ui.pair = q.L.map((_,i)=>i); ui.lock = ui.lock.map(()=>true); paint();
+    }
+  };
+  ui.sel = 0; paint();
+}
+function sortQ(q){
+  $('#hint').textContent = 'Tap a box under each item, then press Check.';
+  const items = shuffle(q.I.map((x,i)=>i));
+  ui = {pick:Array(q.I.length).fill(null), lock:Array(q.I.length).fill(false)};
+  $('#body').innerHTML = items.map(i=>`<div class="sitem" data-i="${i}"><p>${esc(q.I[i][0])}</p>
+     <div class="bins">${q.B.map((b,k)=>`<button class="bin" data-k="${k}">${esc(b)}</button>`).join('')}</div></div>`).join('') +
+     `<button class="btn accent" id="chk" disabled>Check</button>`;
+  const paint = () => {
+    $('#body').querySelectorAll('.sitem').forEach(el => {
+      const i = +el.dataset.i; el.classList.toggle('lock', ui.lock[i]);
+      el.querySelectorAll('.bin').forEach(b => b.classList.toggle('on', ui.pick[i]===+b.dataset.k));
+    });
+    $('#chk').disabled = ui.pick.includes(null);
+  };
+  $('#body').querySelectorAll('.sitem').forEach(el => el.querySelectorAll('.bin').forEach(b => b.onclick = () => {
+    const i = +el.dataset.i; if(ui.lock[i]) return; ui.pick[i] = +b.dataset.k; paint();
+  }));
+  $('#chk').onclick = () => {
+    let wrong = 0;
+    ui.pick.forEach((k,i) => { if(k===q.I[i][1]) ui.lock[i]=true; else { ui.pick[i]=null; wrong++; } });
+    paint();
+    if(!wrong){ resolve(true); return; }
+    if(miss(`${wrong} ${wrong===1?'item was':'items were'} in the wrong box and ${wrong===1?'has':'have'} been cleared.`)){
+      ui.pick = q.I.map(x=>x[1]); ui.lock = ui.lock.map(()=>true); paint();
+    }
+  };
+}
+function order(q){
+  $('#hint').textContent = 'Use ↑ and ↓ to arrange the steps, then press Check.';
+  let seq; do { seq = shuffle(q.I.map((_,i)=>i)); } while(seq.every((v,i)=>v===i));
+  const paint = (marks) => {
+    $('#ol').innerHTML = seq.map((v,p)=>`<div class="oi ${marks&&marks[p]?'good':''}"><span class="n">${p+1}</span><span class="t">${esc(q.I[v])}</span>
+      <button data-p="${p}" data-d="-1" ${p===0?'disabled':''} aria-label="Move up">↑</button><button data-p="${p}" data-d="1" ${p===seq.length-1?'disabled':''} aria-label="Move down">↓</button></div>`).join('');
+    $('#ol').querySelectorAll('button').forEach(b => b.onclick = () => {
+      if(answered) return;
+      const p = +b.dataset.p, d = +b.dataset.d; [seq[p], seq[p+d]] = [seq[p+d], seq[p]]; paint();
+    });
+  };
+  $('#body').innerHTML = `<div id="ol"></div><button class="btn accent" id="chk">Check</button>`;
+  paint();
+  $('#chk').onclick = () => {
+    const marks = seq.map((v,i)=>v===i);
+    if(marks.every(Boolean)){ paint(marks); resolve(true); return; }
+    paint(marks);
+    const n = marks.filter(Boolean).length;
+    if(miss(`${n} of ${seq.length} steps are in the right place (shown in green).`)){ seq = q.I.map((_,i)=>i); paint(seq.map(()=>true)); }
+    $('#body').querySelectorAll('button').forEach(b => b.disabled = answered || b.disabled);
+  };
+}
+
+/* ---------- finish ---------- */
+async function finish(timeUp){
+  if(run.done) return results();
+  if(!answered && run.qi < Q.length){ answered = true; }
+  run.end = Math.min(now(), run.start + TIME_LIMIT*1000);
+  run.done = true; run.timeUp = !!timeUp; saveRun(); stopTimers();
+  app.innerHTML = `<div class="card"><p class="empty">${timeUp?'⏰ Time is up! ':''}Saving your score…</p></div>`;
+  const r = summary();
+  run.submit = await boardSubmit({score:r.score, correct:r.correct, seconds:r.seconds, tries:r.tries});
+  saveRun(); results();
+}
+function summary(){
+  const score = run.res.reduce((a,x)=>a+x.pts,0), correct = run.res.filter(x=>x.ok).length;
+  const tries = run.res.reduce((a,x)=>a+x.tries,0), seconds = Math.max(1, Math.round((run.end-run.start)/1000));
+  return {score, correct, tries, seconds};
+}
+function results(){
+  stopTimers();
+  const r = summary(), s = run.submit || {};
+  const strip = Q.map((q,i)=>{ const x = run.res[i];
+    return `<div class="${x&&x.ok?'ok':''}">Q${i+1}<small>${x? x.pts : '—'}</small></div>`; }).join('');
+  app.innerHTML = `
+   <div class="card">
+     ${run.timeUp?'<p class="tag" style="display:table;margin:0 auto 12px">⏰ Time was up</p>':''}
+     <div class="big">${r.score}</div>
+     <div class="bigsub">points out of ${Q.length*100}${s.rank?` · rank <b>#${s.rank}</b> of ${s.players}`:''}</div>
+     <div class="stats">
+       <div class="stat"><b>${r.correct}/${Q.length}</b><span>correct</span></div>
+       <div class="stat"><b>${mmss(r.seconds)}</b><span>time used</span></div>
+       <div class="stat"><b>${r.tries}</b><span>wrong tries</span></div>
+       <div class="stat"><b>${run.res.filter(x=>x.ok&&x.pts>=90).length}</b><span>⚡ lightning</span></div>
+     </div>
+     ${s.counted===false?`<small style="text-align:center">This was a practice run. Your first score (${s.score}) stays on the leaderboard.</small>`:''}
+     <div class="strip">${strip}</div>
+     <button class="btn accent" id="lbb">🏆 See the leaderboard</button>
+     <button class="btn ghost" id="again">Practise again</button>
+   </div>`;
+  $('#lbb').onclick = () => leaderboard();
+  $('#again').onclick = () => { store.del(runKey()); intro(); };
+}
+
+/* ---------- leaderboard ---------- */
+async function leaderboard(){
+  stopTimers();
+  const draw = async () => {
+    const j = await boardTop();
+    const rows = j.entries.length ? j.entries.map(e=>`<li class="${e.me?'me':''}">
+        <span class="rk">${['🥇','🥈','🥉'][e.rank-1]||e.rank}</span>
+        <span class="nm">${esc(e.name)}<small>${e.correct}/${Q.length} · ${mmss(e.seconds)}</small></span>
+        <span class="sc">${e.score}<small>pts</small></span></li>`).join('')
+      : `<li class="empty" style="display:block;border:0;background:none">No scores yet. Be the first!</li>`;
+    const mine = j.me && !j.entries.some(e=>e.me) ? `<p class="hint" style="margin-top:8px">You: #${j.me.rank}, ${j.me.score} pts</p>` : '';
+    const box = $('#board'); if(!box) return;
+    box.innerHTML = rows; $('#mine').innerHTML = mine;
+    $('#lbnote').textContent = sharedBoard
+      ? `Ranked by points, then by time. ${j.players||0} ${j.players===1?'player':'players'} so far. Updates every 10 seconds.`
+      : 'The online leaderboard cannot be reached, so this shows scores on this device only.';
+    $('#live').style.display = sharedBoard ? '' : 'none';
+  };
+  app.innerHTML = `<div class="card">
+     <div class="lbhead"><h2>🏆 Leaderboard</h2><span class="livedot" id="live">Live</span></div>
+     <p class="hint" id="lbnote">Loading…</p>
+     <ul class="board" id="board"></ul><div id="mine"></div>
+     <button class="btn ghost" id="back">${run&&run.done?'← Back to my result':'← Back'}</button></div>
+     <div class="foot"><a href="https://rivubasu.com/games-2/">← More learning games on rivubasu.com</a></div>`;
+  $('#back').onclick = () => run && run.done ? results() : intro();
+  await draw();
+  boardTimer = setInterval(draw, 10000);
+}
+
+/* ---------- boot ---------- */
+addEventListener('hashchange', () => { if(location.hash === '#board' && !(run && !run.done && tick)) leaderboard(); });
+if(location.hash === '#board') leaderboard();
+else {
+  const saved = player && store.get('heq-run-' + player.id, null);
+  if(saved && saved.done){ run = saved; results(); }
+  else if(saved && !saved.done && (now()-saved.start)/1000 >= TIME_LIMIT){ run = saved; finish(true); }
+  else intro();
+}
+</script>
+</body>
+</html>
