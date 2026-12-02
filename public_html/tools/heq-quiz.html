@@ -155,9 +155,9 @@ small.err{color:var(--bad)}
 <script>
 /* =====================================================================
    Health Economics Challenge — rivubasu.com
-   50 challenges · 20 minutes · points fall with time taken and wrong tries
+   50 challenges · 40 minutes · points fall with time taken and wrong tries
    ===================================================================== */
-const TIME_LIMIT = 20 * 60;              // seconds for the whole quiz
+const TIME_LIMIT = 40 * 60;              // seconds for the whole quiz
 const TRY_FACTOR = [1, 0.6, 0.3];        // 1st try 100%, 2nd 60%, 3rd 30%
 const FAST = 15, SLOWEST = 0.3;          // full speed credit for 15 s, then falls to 30% by ~2 min
 const MAX_TRIES = {tf:1, mcq:2};         // other types get 3 tries
@@ -398,9 +398,9 @@ function intro(){
   app.innerHTML = `
    <div class="card">
     <div class="hero"><div class="badge">₹</div><h1>Health Economics Challenge</h1>
-     <p>50 challenges on costs, financing, insurance, market failure, economic evaluation and equity. You have 20 minutes: keep moving!</p></div>
+     <p>50 challenges on costs, financing, insurance, market failure, economic evaluation and equity. You have 40 minutes.</p></div>
     <div class="rules">
-     <div class="rule"><b>20:00</b>One clock for the whole quiz. When it hits zero, the quiz ends.</div>
+     <div class="rule"><b>40:00</b>One clock for the whole quiz. When it hits zero, the quiz ends.</div>
      <div class="rule"><b>⚡ Speed</b>Full points if you answer within 15 s. After that, the points drop every second.</div>
      <div class="rule"><b>🎯 Tries</b>2nd try earns 60%, 3rd try 30%. True/false gets one try, multiple choice two.</div>
      <div class="rule"><b>🏆 Board</b>Your first finished run goes on the leaderboard. Ties go to the faster player.</div>
