@@ -20,7 +20,7 @@ const TOP_N       = 100;     // rows returned to the quiz
 const MAX_PLAYERS = 5000;    // hard cap on stored players
 const QUESTIONS   = 50;
 const MAX_SCORE   = QUESTIONS * 100;
-const MAX_SECONDS = 40 * 60 + 30;  // 40-minute limit plus a little network slack
+const MAX_SECONDS = 60 * 60 + 30;  // 60-minute limit plus a little network slack
 const IP_LIMIT    = 40;      // max submissions per IP per hour (a classroom can share one IP)
 
 $dataDir  = __DIR__ . '/heq-data';
